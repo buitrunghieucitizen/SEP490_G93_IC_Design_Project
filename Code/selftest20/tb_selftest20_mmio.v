@@ -15,9 +15,9 @@ module tb_selftest20_mmio;
     integer mutate_addr, mutated;
     reg injection_mode;
 
-    cpu_mmio_top #(.MEM_FILE("selftest20/SELFTEST20.mem")) dut (
+    cpu_mmio_v2_top #(.MEM_FILE("selftest20/SELFTEST20.mem")) dut (
         .clk(clk), .rst(rst),
-        .operand_a(32'd0),.operand_b(32'd0),.is_sub(1'b0),.command_ready(1'b0),
+        .operand_a(32'd0),.operand_b(32'd0),.command_id(3'b000),.command_ready(1'b0),
         .result_data(result_data),.result_strobe(result_strobe),
         .illegal_instr(illegal_instr),.misaligned(misaligned),.access_fault(access_fault),
         .halted(halted),.debug_pc(debug_pc),.debug_instr(debug_instr),
