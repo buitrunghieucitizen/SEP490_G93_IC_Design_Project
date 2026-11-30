@@ -18,6 +18,10 @@
    "Type" : "verilog"
   },
   {
+   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/cpu_isa20_interactive.v",
+   "Type" : "verilog"
+  },
+  {
    "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/cpu_mmio_v2_top.v",
    "Type" : "verilog"
   },
@@ -42,6 +46,10 @@
    "Type" : "verilog"
   },
   {
+   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/datapath_isa20_interactive.v",
+   "Type" : "verilog"
+  },
+  {
    "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/datapath_mmio_v2.v",
    "Type" : "verilog"
   },
@@ -51,6 +59,22 @@
   },
   {
    "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/instruction_memory.v",
+   "Type" : "verilog"
+  },
+  {
+   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/isa20_encoder.v",
+   "Type" : "verilog"
+  },
+  {
+   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/isa20_interactive_engine.v",
+   "Type" : "verilog"
+  },
+  {
+   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/isa20_interactive_parser.v",
+   "Type" : "verilog"
+  },
+  {
+   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/isa20_interactive_tx.v",
    "Type" : "verilog"
   },
   {
@@ -86,6 +110,10 @@
    "Type" : "verilog"
   },
   {
+   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/uart_cpu_isa20_interactive_top.v",
+   "Type" : "verilog"
+  },
+  {
    "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/uart_cpu_mmio_v2_top.v",
    "Type" : "verilog"
   },
@@ -99,34 +127,6 @@
   },
   {
    "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/uart_tx.v",
-   "Type" : "verilog"
-  },
-  {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/cpu_isa20_interactive.v",
-   "Type" : "verilog"
-  },
-  {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/isa20_encoder.v",
-   "Type" : "verilog"
-  },
-  {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/isa20_interactive_engine.v",
-   "Type" : "verilog"
-  },
-  {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/isa20_interactive_parser.v",
-   "Type" : "verilog"
-  },
-  {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/isa20_interactive_tx.v",
-   "Type" : "verilog"
-  },
-  {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/uart_cpu_isa20_interactive_top.v",
-   "Type" : "verilog"
-  },
-  {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/datapath_isa20_interactive.v",
    "Type" : "verilog"
   }
  ],
