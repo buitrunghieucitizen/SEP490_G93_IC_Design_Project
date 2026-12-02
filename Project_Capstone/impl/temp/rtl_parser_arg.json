@@ -6,14 +6,6 @@
    "Type" : "verilog"
   },
   {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/binary_to_bcd.v",
-   "Type" : "verilog"
-  },
-  {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/board_top.v",
-   "Type" : "verilog"
-  },
-  {
    "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/control_unit.v",
    "Type" : "verilog"
   },
@@ -22,35 +14,11 @@
    "Type" : "verilog"
   },
   {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/cpu_mmio_v2_top.v",
-   "Type" : "verilog"
-  },
-  {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/cpu_top.v",
-   "Type" : "verilog"
-  },
-  {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/cpu_wb_probe.v",
-   "Type" : "verilog"
-  },
-  {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/data_memory.v",
-   "Type" : "verilog"
-  },
-  {
    "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/data_memory_mmio_v2.v",
    "Type" : "verilog"
   },
   {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/datapath.v",
-   "Type" : "verilog"
-  },
-  {
    "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/datapath_isa20_interactive.v",
-   "Type" : "verilog"
-  },
-  {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/datapath_mmio_v2.v",
    "Type" : "verilog"
   },
   {
@@ -82,19 +50,7 @@
    "Type" : "verilog"
   },
   {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/led7_test_top.v",
-   "Type" : "verilog"
-  },
-  {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/pc.v",
-   "Type" : "verilog"
-  },
-  {
    "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/register_file.v",
-   "Type" : "verilog"
-  },
-  {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/result_capture.v",
    "Type" : "verilog"
   },
   {
@@ -102,23 +58,7 @@
    "Type" : "verilog"
   },
   {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/uart_command_parser_v2.v",
-   "Type" : "verilog"
-  },
-  {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/uart_command_ready.v",
-   "Type" : "verilog"
-  },
-  {
    "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/uart_cpu_isa20_interactive_top.v",
-   "Type" : "verilog"
-  },
-  {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/uart_cpu_mmio_v2_top.v",
-   "Type" : "verilog"
-  },
-  {
-   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/uart_result_tx.v",
    "Type" : "verilog"
   },
   {
