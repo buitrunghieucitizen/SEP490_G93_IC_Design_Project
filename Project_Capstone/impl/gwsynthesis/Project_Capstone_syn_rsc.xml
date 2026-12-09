@@ -1,22 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Module name="uart_cpu_isa20_interactive_top" Register="23" Alu="19" Lut="16" T_Register="6181(23)" T_Alu="259(19)" T_Lut="7013(16)" T_Bsram="1(0)">
- <SubModule name="u_rx" Register="40" Lut="62" T_Register="40(40)" T_Lut="62(62)"/>
- <SubModule name="u_parser" Register="568" Alu="77" Lut="840" T_Register="568(568)" T_Alu="77(77)" T_Lut="840(840)"/>
- <SubModule name="u_engine" Register="217" Lut="405" T_Register="5361(217)" T_Alu="160(0)" T_Lut="5022(405)" T_Bsram="1(0)">
-  <SubModule name="u_cpu" T_Register="5144(0)" T_Alu="160(0)" T_Lut="4617(0)" T_Bsram="1(0)">
-   <SubModule name="u_ctrl" Lut="22" T_Lut="22(22)"/>
-   <SubModule name="u_datapath" Register="23" Alu="128" Lut="904" T_Register="5144(23)" T_Alu="160(128)" T_Lut="4595(904)" T_Bsram="1(0)">
-    <SubModule name="u_inst_mem" Lut="8" Bsram="1" T_Lut="8(8)" T_Bsram="1(1)"/>
-    <SubModule name="u_imm_gen" Lut="88" T_Lut="88(88)"/>
-    <SubModule name="u_reg_file" Register="992" Lut="1137" T_Register="992(992)" T_Lut="1137(1137)"/>
-    <SubModule name="u_alu" Alu="32" Lut="239" T_Alu="32(32)" T_Lut="239(239)"/>
-    <SubModule name="u_dmem" Register="4129" Lut="2219" T_Register="4129(4129)" T_Lut="2219(2219)"/>
+<Module name="uart_cpu_isa20_interactive_top" Register="23" Alu="19" Lut="16" T_Register="6209(23)" T_Alu="267(19)" T_Lut="7795(16)" T_Bsram="1(0)">
+ <SubModule name="u_rx" Register="40" Lut="58" T_Register="40(40)" T_Lut="58(58)"/>
+ <SubModule name="u_parser" Register="570" Alu="77" Lut="931" T_Register="570(570)" T_Alu="77(77)" T_Lut="931(931)"/>
+ <SubModule name="u_engine" Register="242" Lut="764" T_Register="5386(242)" T_Alu="160(0)" T_Lut="5444(764)" T_Bsram="1(0)">
+  <SubModule name="u_cpu" T_Register="5144(0)" T_Alu="160(0)" T_Lut="4680(0)" T_Bsram="1(0)">
+   <SubModule name="u_ctrl" Lut="27" T_Lut="27(27)"/>
+   <SubModule name="u_datapath" Register="4" Alu="128" Lut="909" T_Register="5144(4)" T_Alu="160(128)" T_Lut="4653(909)" T_Bsram="1(0)">
+    <SubModule name="u_pc" Register="19" Lut="30" T_Register="19(19)" T_Lut="30(30)"/>
+    <SubModule name="u_inst_mem" Lut="7" Bsram="1" T_Lut="7(7)" T_Bsram="1(1)"/>
+    <SubModule name="u_imm_gen" Lut="78" T_Lut="78(78)"/>
+    <SubModule name="u_reg_file" Register="992" Lut="1141" T_Register="992(992)" T_Lut="1141(1141)"/>
+    <SubModule name="u_alu" Alu="32" Lut="243" T_Alu="32(32)" T_Lut="243(243)"/>
+    <SubModule name="u_dmem" Register="4129" Lut="2245" T_Register="4129(4129)" T_Lut="2245(2245)"/>
    </SubModule>
   </SubModule>
  </SubModule>
- <SubModule name="u_bcd" Register="105" Lut="196" T_Register="105(105)" T_Lut="196(196)"/>
- <SubModule name="u_console" Register="9" Alu="3" Lut="736" T_Register="38(9)" T_Alu="3(3)" T_Lut="786(736)">
-  <SubModule name="u_tx" Register="29" Lut="50" T_Register="29(29)" T_Lut="50(50)"/>
+ <SubModule name="u_bcd" Register="105" Lut="194" T_Register="105(105)" T_Lut="194(194)"/>
+ <SubModule name="u_console" Register="9" Alu="11" Lut="1016" T_Register="39(9)" T_Alu="11(11)" T_Lut="1062(1016)">
+  <SubModule name="u_tx" Register="30" Lut="46" T_Register="30(30)" T_Lut="46(46)"/>
  </SubModule>
- <SubModule name="u_led" Register="46" Lut="91" T_Register="46(46)" T_Lut="91(91)"/>
+ <SubModule name="u_led" Register="46" Lut="90" T_Register="46(46)" T_Lut="90(90)"/>
 </Module>

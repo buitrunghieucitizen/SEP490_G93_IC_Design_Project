@@ -33,7 +33,7 @@
     "SubInsts" : [
      {
       "InstFile" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/isa20_interactive_engine.v",
-      "InstLine" : 17,
+      "InstLine" : 39,
       "InstName" : "enc",
       "ModuleFile" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/isa20_encoder.v",
       "ModuleLine" : 2,
@@ -41,7 +41,7 @@
      },
      {
       "InstFile" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/isa20_interactive_engine.v",
-      "InstLine" : 24,
+      "InstLine" : 46,
       "InstName" : "u_cpu",
       "ModuleFile" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/cpu_isa20_interactive.v",
       "ModuleLine" : 3,
@@ -65,7 +65,15 @@
         "SubInsts" : [
          {
           "InstFile" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/datapath_isa20_interactive.v",
-          "InstLine" : 91,
+          "InstLine" : 78,
+          "InstName" : "u_pc",
+          "ModuleFile" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/program_counter.v",
+          "ModuleLine" : 7,
+          "ModuleName" : "program_counter"
+         },
+         {
+          "InstFile" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/datapath_isa20_interactive.v",
+          "InstLine" : 84,
           "InstName" : "u_inst_mem",
           "ModuleFile" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/instruction_memory.v",
           "ModuleLine" : 2,
@@ -73,7 +81,7 @@
          },
          {
           "InstFile" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/datapath_isa20_interactive.v",
-          "InstLine" : 101,
+          "InstLine" : 94,
           "InstName" : "u_imm_gen",
           "ModuleFile" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/immediate_gen.v",
           "ModuleLine" : 15,
@@ -81,7 +89,7 @@
          },
          {
           "InstFile" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/datapath_isa20_interactive.v",
-          "InstLine" : 102,
+          "InstLine" : 95,
           "InstName" : "u_reg_file",
           "ModuleFile" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/register_file.v",
           "ModuleLine" : 10,
@@ -89,7 +97,7 @@
          },
          {
           "InstFile" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/datapath_isa20_interactive.v",
-          "InstLine" : 109,
+          "InstLine" : 102,
           "InstName" : "u_alu",
           "ModuleFile" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/alu.v",
           "ModuleLine" : 4,
@@ -97,7 +105,7 @@
          },
          {
           "InstFile" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/datapath_isa20_interactive.v",
-          "InstLine" : 110,
+          "InstLine" : 103,
           "InstName" : "u_dmem",
           "ModuleFile" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/data_memory_mmio_v2.v",
           "ModuleLine" : 19,
@@ -127,7 +135,7 @@
     "SubInsts" : [
      {
       "InstFile" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/isa20_interactive_tx.v",
-      "InstLine" : 10,
+      "InstLine" : 18,
       "InstName" : "u_tx",
       "ModuleFile" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/uart_tx.v",
       "ModuleLine" : 2,

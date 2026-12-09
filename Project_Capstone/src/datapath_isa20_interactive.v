@@ -1,5 +1,5 @@
-// MMIO version of the existing single-cycle datapath.
-// Separate module name to preserve the original datapath.v.
+// Single-cycle RISC-V datapath with MMIO and interactive instruction fetch.
+// Program Counter is instantiated from program_counter.v.
 module datapath_isa20_interactive #(
     parameter IMEM_DEPTH = 256,
     parameter DMEM_SIZE = 128,
@@ -40,14 +40,7 @@ module datapath_isa20_interactive #(
     output wire [31:0] debug_pc,
     output wire [31:0] debug_instr
 );
-    // The core exposes a 32-bit architectural PC. Only addresses in the
-    // instruction ROM (plus the one-past-end fetch-fault address) can be
-    // reached: all out-of-range branch/jump targets are rejected below.
-    // For the default 256-word ROM this is 11 bits, including address 1024.
-    // Retaining the one-past-end address avoids silently wrapping a fetch.
-    localparam integer PC_STORAGE_BITS = $clog2(IMEM_DEPTH * 4 + 1);
-    reg [PC_STORAGE_BITS-1:0] pc_storage;
-    wire [31:0] pc_current = pc_storage;
+    wire [31:0] pc_current;
     reg [31:0] pc_next;
     wire [31:0] pc_plus4;
     wire [31:0] instr, normal_instr;
@@ -81,12 +74,12 @@ module datapath_isa20_interactive #(
     assign demo_commit = commit_enable;
     assign debug_pc = pc_current;
     assign debug_instr = instr;
-    // Same synchronous reset and next-PC semantics as pc.v. Keep target
-    // and fault arithmetic 32-bit; narrow only the reachable PC storage.
-    always @(posedge clk) begin
-        if (rst) pc_storage <= {PC_STORAGE_BITS{1'b0}};
-        else pc_storage <= pc_next[PC_STORAGE_BITS-1:0];
-    end
+
+    program_counter #(.IMEM_DEPTH(IMEM_DEPTH)) u_pc (
+        .clk(clk), .rst(rst),
+        .pc_next(pc_next), .pc_current(pc_current)
+    );
+
     assign pc_plus4 = pc_current + 32'd4;
     instruction_memory #(.MEM_DEPTH(IMEM_DEPTH),.MEM_FILE(MEM_FILE)) u_inst_mem (
         .addr(pc_current),.instr(normal_instr),

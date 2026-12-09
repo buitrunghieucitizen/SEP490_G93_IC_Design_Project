@@ -17,6 +17,7 @@
         <File path="src/isa20_interactive_parser.v" type="file.verilog" enable="1"/>
         <File path="src/isa20_interactive_tx.v" type="file.verilog" enable="1"/>
         <File path="src/led7_scan_signed_595.v" type="file.verilog" enable="1"/>
+        <File path="src/program_counter.v" type="file.verilog" enable="1"/>
         <File path="src/register_file.v" type="file.verilog" enable="1"/>
         <File path="src/signed_result_to_bcd8.v" type="file.verilog" enable="1"/>
         <File path="src/uart_cpu_isa20_interactive_top.v" type="file.verilog" enable="1"/>

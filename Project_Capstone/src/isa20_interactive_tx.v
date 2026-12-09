@@ -4,6 +4,14 @@ module isa20_interactive_tx #(parameter CLK_HZ=50000000,BAUD=115200)(
  input wire clk,reset_n,start,input wire [2:0] kind,
  input wire [31:0] word,pc_before,pc_after,wb,value,bcd,input wire [2:0] flags,
  output wire tx,busy);
+ localparam [1527:0] help_text=1528'h0d0a4144442053554220414e44204f5220584f5220534c4c2053524c20535241204144444920414e4449204f524920584f5249205357204c572042455120424e45204a414c204a414c52204c55492041554950433b2053554d20464942205445535432302053544154555320434c4541520d0a454e432070617373776f72642028312d3820412d5a20612d7a20302d39293b205341564520736c6f743b204c4f414420736c6f743b2044454320736c6f743b20455241534520736c6f740d0a;
+ wire [63:0] password_data={value,wb};
+ reg [3:0] password_len;
+ integer p;
+ always @* begin
+  password_len=0;
+  for(p=0;p<8;p=p+1) if(password_data[p*8+:8]!=0) password_len=p+1;
+ end
  reg active; reg [7:0] index;wire serial_busy;reg [7:0] ch,last;
  wire launch=active&&!serial_busy;
  assign busy=active||serial_busy;
@@ -132,123 +140,7 @@ module isa20_interactive_tx #(parameter CLK_HZ=50000000,BAUD=115200)(
    8'd35:ch=8'h0d;
    8'd36:ch=8'h0a;
    default:ch=8'h20;endcase end
-  3'd3:begin last=8'd114;case(index)
-   8'd0:ch=8'h0d;
-   8'd1:ch=8'h0a;
-   8'd2:ch=8'h41;
-   8'd3:ch=8'h44;
-   8'd4:ch=8'h44;
-   8'd5:ch=8'h20;
-   8'd6:ch=8'h53;
-   8'd7:ch=8'h55;
-   8'd8:ch=8'h42;
-   8'd9:ch=8'h20;
-   8'd10:ch=8'h41;
-   8'd11:ch=8'h4e;
-   8'd12:ch=8'h44;
-   8'd13:ch=8'h20;
-   8'd14:ch=8'h4f;
-   8'd15:ch=8'h52;
-   8'd16:ch=8'h20;
-   8'd17:ch=8'h58;
-   8'd18:ch=8'h4f;
-   8'd19:ch=8'h52;
-   8'd20:ch=8'h20;
-   8'd21:ch=8'h53;
-   8'd22:ch=8'h4c;
-   8'd23:ch=8'h4c;
-   8'd24:ch=8'h20;
-   8'd25:ch=8'h53;
-   8'd26:ch=8'h52;
-   8'd27:ch=8'h4c;
-   8'd28:ch=8'h20;
-   8'd29:ch=8'h53;
-   8'd30:ch=8'h52;
-   8'd31:ch=8'h41;
-   8'd32:ch=8'h20;
-   8'd33:ch=8'h41;
-   8'd34:ch=8'h44;
-   8'd35:ch=8'h44;
-   8'd36:ch=8'h49;
-   8'd37:ch=8'h20;
-   8'd38:ch=8'h41;
-   8'd39:ch=8'h4e;
-   8'd40:ch=8'h44;
-   8'd41:ch=8'h49;
-   8'd42:ch=8'h20;
-   8'd43:ch=8'h4f;
-   8'd44:ch=8'h52;
-   8'd45:ch=8'h49;
-   8'd46:ch=8'h20;
-   8'd47:ch=8'h58;
-   8'd48:ch=8'h4f;
-   8'd49:ch=8'h52;
-   8'd50:ch=8'h49;
-   8'd51:ch=8'h20;
-   8'd52:ch=8'h53;
-   8'd53:ch=8'h57;
-   8'd54:ch=8'h20;
-   8'd55:ch=8'h4c;
-   8'd56:ch=8'h57;
-   8'd57:ch=8'h20;
-   8'd58:ch=8'h42;
-   8'd59:ch=8'h45;
-   8'd60:ch=8'h51;
-   8'd61:ch=8'h20;
-   8'd62:ch=8'h42;
-   8'd63:ch=8'h4e;
-   8'd64:ch=8'h45;
-   8'd65:ch=8'h20;
-   8'd66:ch=8'h4a;
-   8'd67:ch=8'h41;
-   8'd68:ch=8'h4c;
-   8'd69:ch=8'h20;
-   8'd70:ch=8'h4a;
-   8'd71:ch=8'h41;
-   8'd72:ch=8'h4c;
-   8'd73:ch=8'h52;
-   8'd74:ch=8'h20;
-   8'd75:ch=8'h4c;
-   8'd76:ch=8'h55;
-   8'd77:ch=8'h49;
-   8'd78:ch=8'h20;
-   8'd79:ch=8'h41;
-   8'd80:ch=8'h55;
-   8'd81:ch=8'h49;
-   8'd82:ch=8'h50;
-   8'd83:ch=8'h43;
-   8'd84:ch=8'h3b;
-   8'd85:ch=8'h20;
-   8'd86:ch=8'h53;
-   8'd87:ch=8'h55;
-   8'd88:ch=8'h4d;
-   8'd89:ch=8'h20;
-   8'd90:ch=8'h46;
-   8'd91:ch=8'h49;
-   8'd92:ch=8'h42;
-   8'd93:ch=8'h20;
-   8'd94:ch=8'h54;
-   8'd95:ch=8'h45;
-   8'd96:ch=8'h53;
-   8'd97:ch=8'h54;
-   8'd98:ch=8'h32;
-   8'd99:ch=8'h30;
-   8'd100:ch=8'h20;
-   8'd101:ch=8'h53;
-   8'd102:ch=8'h54;
-   8'd103:ch=8'h41;
-   8'd104:ch=8'h54;
-   8'd105:ch=8'h55;
-   8'd106:ch=8'h53;
-   8'd107:ch=8'h20;
-   8'd108:ch=8'h43;
-   8'd109:ch=8'h4c;
-   8'd110:ch=8'h45;
-   8'd111:ch=8'h41;
-   8'd112:ch=8'h52;
-   8'd113:ch=8'h0d;
-   8'd114:ch=8'h0a;
-   default:ch=8'h20;endcase end
+  3'd3:begin last=8'd190;ch=help_text[(190-index)*8+:8];end
   3'd4:begin last=8'd16;case(index)
    8'd0:ch=8'h0d;
    8'd1:ch=8'h0a;
@@ -348,6 +240,36 @@ module isa20_interactive_tx #(parameter CLK_HZ=50000000,BAUD=115200)(
    8'd55:ch=8'h0d;
    8'd56:ch=8'h0a;
    default:ch=8'h20;endcase end
+  3'd7:begin
+   if(word==34)begin
+    last=8'd12+{4'd0,password_len};
+    case(index)
+     0:ch=13;1:ch=10;2:ch="P";3:ch="A";4:ch="S";5:ch="S";
+     6:ch="W";7:ch="O";8:ch="R";9:ch="D";10:ch="=";
+     default:begin
+      if(index<8'd11+{4'd0,password_len})ch=password_data[(index-11)*8+:8];
+      else if(index==8'd11+{4'd0,password_len})ch=13;
+      else ch=10;
+     end
+    endcase
+   end else if(word==35)begin
+    last=9;
+    case(index)
+     0:ch=13;1:ch=10;2:ch="E";3:ch="R";4:ch="A";5:ch="S";6:ch="E";7:ch="D";8:ch=13;9:ch=10;
+     default:ch=32;
+    endcase
+   end else begin
+    last=26;
+    case(index)
+     0:ch=13;1:ch=10;2:ch="C";3:ch="I";4:ch="P";5:ch="H";6:ch="E";7:ch="R";8:ch="=";
+     25:ch=13;26:ch=10;
+     default:begin
+      if(index<17)ch=hx(value[(16-index)*4+:4]);
+      else ch=hx(wb[(24-index)*4+:4]);
+     end
+    endcase
+   end
+  end
  default:begin ch=8'h0a;last=0;end endcase end
  always @(posedge clk or negedge reset_n)begin
   if(!reset_n)begin active<=0;index<=0;end

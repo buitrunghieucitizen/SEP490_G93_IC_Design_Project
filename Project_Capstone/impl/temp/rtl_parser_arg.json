@@ -50,6 +50,10 @@
    "Type" : "verilog"
   },
   {
+   "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/program_counter.v",
+   "Type" : "verilog"
+  },
+  {
    "Path" : "D:/SEP490_IC_Design/Project/SEP490_G93_IC_Design_Project/Project_Capstone/src/register_file.v",
    "Type" : "verilog"
   },

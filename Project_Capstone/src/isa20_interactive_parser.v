@@ -13,13 +13,13 @@ module isa20_interactive_parser(
     input wire clk,reset_n,busy,
     input wire [7:0] rx_data,
     input wire rx_valid,
-    output reg [4:0] id,
+    output reg [5:0] id,
     output reg [31:0] a,b,
     output reg valid,error,
     output wire parsing
 );
 
- localparam COLLECT=0, KEY=1, GAP=2, NUM=3, DONE=4, FAIL=5;
+ localparam COLLECT=0, KEY=1, GAP=2, NUM=3, DONE=4, FAIL=5, TEXT_PASS=6;
 
  reg [2:0] state;
  reg [7:0] bufmem[0:47];
@@ -29,23 +29,24 @@ module isa20_interactive_parser(
  reg [31:0] number;
  reg [47:0] key;
  reg [2:0] keylen;
- reg [4:0] command;
+ reg [5:0] command;
 
  wire [7:0] raw=(pos<len)?bufmem[pos]:8'h0d;
  wire [7:0] c=(raw>="a" && raw<="z")?raw-8'd32:raw;
  wire eol=(pos==len), space=(c==32 || c==9);
+ wire pass_char=((raw>=8'h30 && raw<=8'h39)||(raw>=8'h41 && raw<=8'h5A)||(raw>=8'h61 && raw<=8'h7A));
  wire digit=(c>="0" && c<="9");
  wire hexdigit=digit||(c>="A" && c<="F");
  wire [3:0] nibble=digit?c[3:0]:(c[3:0]+4'd9);
  wire [31:0] signed_number=neg?(~number+32'd1):number;
  wire numeric_ok=(digits!=0 && (!neg || number<=32'h80000000));
- wire [4:0] decoded;
+ wire [5:0] decoded;
 
  // ==========================================
  // Command decoder
  // ==========================================
 
- function [4:0] decode;
+ function [5:0] decode;
  input [47:0] k;
  begin
     case(k)
@@ -83,6 +84,11 @@ module isa20_interactive_parser(
         "T":decode=26;
         "TEST":decode=27;
 
+        "ENC":decode=31;
+        "SAVE":decode=32;
+        "LOAD":decode=33;
+        "DEC":decode=34;
+        "ERASE":decode=35;
         "HELP":decode=28;
         "STATUS":decode=29;
         "CLEAR":decode=30;
@@ -99,10 +105,10 @@ module isa20_interactive_parser(
  // ==========================================
 
  function [1:0] nargs;
- input [4:0] op;
+ input [5:0] op;
  begin
     case(op)
-        14,17,19,20,24,25,27:nargs=1;
+        14,17,19,20,24,25,27,31,32,33,34,35:nargs=1;
         26,28,29,30:nargs=0;
         default:nargs=2;
     endcase
@@ -272,6 +278,11 @@ module isa20_interactive_parser(
      else if(!legacy && nargs(command)==0)
         state<=FAIL;
 
+     else if(command==31 && !legacy)begin
+        digits<=0;
+        state<=TEXT_PASS;
+     end
+
      else begin
         number<=0;
         digits<=0;
@@ -288,6 +299,19 @@ module isa20_interactive_parser(
     // ======================================
     // NUM: Parse decimal or hexadecimal
     // ======================================
+
+    // Pack case-sensitive ASCII, first char in least-significant byte.
+    TEXT_PASS:begin
+     if(eol || space)begin
+      if(digits==0) state<=FAIL;
+      else begin state<=DONE; if(!eol) pos<=pos+1'b1; end
+     end else if(pass_char && digits<8)begin
+      if(digits<4) a[digits[1:0]*8+:8]<=raw;
+      else b[digits[1:0]*8+:8]<=raw;
+      digits<=digits+1'b1;
+      pos<=pos+1'b1;
+     end else state<=FAIL;
+    end
 
     NUM:begin
 
@@ -403,7 +427,8 @@ module isa20_interactive_parser(
           (a>9999||b>9999)) ||
          (command==24&&a>9999) ||
          (command==25&&a>39) ||
-         (command==27&&a!=20))
+         (command==27&&a!=20) ||
+         (command>=32&&command<=35&&a>15))
 
         error<=1;
 

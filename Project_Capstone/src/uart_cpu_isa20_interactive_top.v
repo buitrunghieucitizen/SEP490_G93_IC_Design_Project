@@ -11,7 +11,7 @@ module uart_cpu_isa20_interactive_top #(
  wire system_reset_n=reset_n&&por_done;
  wire [7:0] rx_data;wire rx_valid;
  uart_rx #(.CLK_HZ(UART_CLK_HZ),.BAUD(UART_BAUD)) u_rx(.clk(clk),.reset_n(system_reset_n),.rx(uart_rx),.data(rx_data),.data_valid(rx_valid));
- wire [4:0] id;wire [31:0] a,b;wire valid,error,parsing;
+ wire [5:0] id;wire [31:0] a,b;wire valid,error,parsing;
  wire engine_busy,done;wire [2:0] kind,flags;wire [31:0] word,pc_before,pc_after,wb,value;
  wire tx_busy;reg [1:0] response_state;localparam WAIT=0,BCD=1,SEND=2,TX=3;
  wire console_busy=engine_busy||done||valid||error||response_state!=WAIT||tx_busy;
