@@ -13,8 +13,7 @@ module isa20_interactive_engine #(parameter MEM_FILE="src/program_multi_mmio.mem
  localparam RESET_CRYPTO=8,CRYPTO=9;
  reg [3:0] state;
  reg [5:0] crypto_op;
- reg [15:0] slot_valid;
- reg stage_valid, got_low;
+ reg got_low;
  function valid_password;
  input [63:0] data;
  integer j;
@@ -50,7 +49,7 @@ module isa20_interactive_engine #(parameter MEM_FILE="src/program_multi_mmio.mem
   .illegal_instr(ill),.misaligned(mis),.access_fault(acc),.halted(halted),
   .debug_pc(cpu_pc),.debug_instr(cpu_instr),.decode_illegal_debug());
  always @(posedge clk or negedge reset_n)begin
-  if(!reset_n)begin state<=IDLE;done<=0;kind<=K_STATUS;word<=0;pc_before<=0;pc_after<=0;wb<=0;value<=0;flags<=0;op<=0;lat_a<=0;lat_b<=0;legacy_id<=0;cycles<=0;crypto_op<=0;slot_valid<=0;stage_valid<=0;got_low<=0;end
+  if(!reset_n)begin state<=IDLE;done<=0;kind<=K_STATUS;word<=0;pc_before<=0;pc_after<=0;wb<=0;value<=0;flags<=0;op<=0;lat_a<=0;lat_b<=0;legacy_id<=0;cycles<=0;crypto_op<=0;got_low<=0;end
   else begin
    done<=0;
    case(state)
@@ -61,15 +60,14 @@ module isa20_interactive_engine #(parameter MEM_FILE="src/program_multi_mmio.mem
        op<=id;lat_a<=a;lat_b<=b;word<=encoded;pc_before<=12;pc_after<=0;wb<=0;value<=0;flags<=0;cycles<=0;state<=RESET_DEMO;
       end else if(id>=21 && id<=26)begin
        legacy_id<=id-5'd20;lat_a<=a;lat_b<=b;cycles<=0;state<=LEGACY;
-      end else if(id>=31 && id<=35)begin
-       if((id==31 && !valid_password({b,a})) || (id>=32 && a>15) ||
-          (id==32 && !stage_valid) || ((id==33||id==34) && !slot_valid[a[3:0]]))begin
+      end else if(id==31 || id==34)begin
+       if(id==31 && !valid_password({b,a}))begin
         kind<=K_ERROR;done<=1;
        end else begin
-        crypto_op<=id;legacy_id<=3'd7;lat_a<=a;lat_b<=(id==31)?(b|32'h80000000):({26'd0,id}-32'd31);
+        // ENC text: a=low, b=high; DEC: user enters high then low.
+        crypto_op<=id;legacy_id<=(id==31)?3'd7:3'd0;
+        lat_a<=(id==31)?a:b;lat_b<=(id==31)?b:a;
         got_low<=0;cycles<=0;wb<=0;value<=0;flags<=0;
-        if(id==31)stage_valid<=0;
-        if(id==32||id==35)slot_valid[a[3:0]]<=0;
         state<=RESET_CRYPTO;
        end
       end else if(id==28)begin kind<=K_HELP;done<=1;end
@@ -125,8 +123,6 @@ module isa20_interactive_engine #(parameter MEM_FILE="src/program_multi_mmio.mem
         else kind<=3'd7;
        end else begin
         value<=cpu_result;kind<=3'd7;
-        if(crypto_op==31)stage_valid<=1;
-        if(crypto_op==32)slot_valid[lat_a[3:0]]<=1;
        end
        state<=RESET_RETURN;
       end

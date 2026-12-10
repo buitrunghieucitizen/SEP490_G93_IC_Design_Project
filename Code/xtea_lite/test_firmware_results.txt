@@ -1,0 +1,7 @@
+PASS 511 blocks x 2 = 1022 machine code encrypt/decrypt runs; no RAM modifications
+PASS legacy ADD/SUB/MUL/SUM/FIB/TEST20 firmware
+Hieu2026: CIPHER=0x0063C0F8 0xF9688708 (1284 interpreted instructions)
+abc123: CIPHER=0x8E910C77 0x0D59E2B9 (1284 interpreted instructions)
+000Abc: CIPHER=0xC66AC354 0x5B3D8776 (1284 interpreted instructions)
+A: CIPHER=0x946E21CB 0x559400F4 (1284 interpreted instructions)
+a: CIPHER=0xED6FABEB 0xA8748FE0 (1284 interpreted instructions)

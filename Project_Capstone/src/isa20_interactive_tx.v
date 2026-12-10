@@ -4,7 +4,7 @@ module isa20_interactive_tx #(parameter CLK_HZ=50000000,BAUD=115200)(
  input wire clk,reset_n,start,input wire [2:0] kind,
  input wire [31:0] word,pc_before,pc_after,wb,value,bcd,input wire [2:0] flags,
  output wire tx,busy);
- localparam [1527:0] help_text=1528'h0d0a4144442053554220414e44204f5220584f5220534c4c2053524c20535241204144444920414e4449204f524920584f5249205357204c572042455120424e45204a414c204a414c52204c55492041554950433b2053554d20464942205445535432302053544154555320434c4541520d0a454e432070617373776f72642028312d3820412d5a20612d7a20302d39293b205341564520736c6f743b204c4f414420736c6f743b2044454320736c6f743b20455241534520736c6f740d0a;
+ localparam [1287:0] help_text=1288'h0d0a4144442053554220414e44204f5220584f5220534c4c2053524c20535241204144444920414e4449204f524920584f5249205357204c572042455120424e45204a414c204a414c52204c55492041554950433b2053554d20464942205445535432302053544154555320434c4541520d0a454e4320746578742028312d3820412d5a20612d7a20302d39293b20444543203078484947482030784c4f570d0a;
  wire [63:0] password_data={value,wb};
  reg [3:0] password_len;
  integer p;
@@ -140,7 +140,7 @@ module isa20_interactive_tx #(parameter CLK_HZ=50000000,BAUD=115200)(
    8'd35:ch=8'h0d;
    8'd36:ch=8'h0a;
    default:ch=8'h20;endcase end
-  3'd3:begin last=8'd190;ch=help_text[(190-index)*8+:8];end
+  3'd3:begin last=8'd160;ch=help_text[(160-index)*8+:8];end
   3'd4:begin last=8'd16;case(index)
    8'd0:ch=8'h0d;
    8'd1:ch=8'h0a;
@@ -242,30 +242,23 @@ module isa20_interactive_tx #(parameter CLK_HZ=50000000,BAUD=115200)(
    default:ch=8'h20;endcase end
   3'd7:begin
    if(word==34)begin
-    last=8'd12+{4'd0,password_len};
+    last=8'd8+{4'd0,password_len};
     case(index)
-     0:ch=13;1:ch=10;2:ch="P";3:ch="A";4:ch="S";5:ch="S";
-     6:ch="W";7:ch="O";8:ch="R";9:ch="D";10:ch="=";
+     0:ch=13;1:ch=10;2:ch="T";3:ch="E";4:ch="X";5:ch="T";6:ch="=";
      default:begin
-      if(index<8'd11+{4'd0,password_len})ch=password_data[(index-11)*8+:8];
-      else if(index==8'd11+{4'd0,password_len})ch=13;
+      if(index<8'd7+{4'd0,password_len})ch=password_data[(index-7)*8+:8];
+      else if(index==8'd7+{4'd0,password_len})ch=13;
       else ch=10;
      end
     endcase
-   end else if(word==35)begin
-    last=9;
-    case(index)
-     0:ch=13;1:ch=10;2:ch="E";3:ch="R";4:ch="A";5:ch="S";6:ch="E";7:ch="D";8:ch=13;9:ch=10;
-     default:ch=32;
-    endcase
    end else begin
-    last=26;
+    last=31;
     case(index)
      0:ch=13;1:ch=10;2:ch="C";3:ch="I";4:ch="P";5:ch="H";6:ch="E";7:ch="R";8:ch="=";
-     25:ch=13;26:ch=10;
+     9,20:ch="0";10,21:ch="x";19:ch=" ";30:ch=13;31:ch=10;
      default:begin
-      if(index<17)ch=hx(value[(16-index)*4+:4]);
-      else ch=hx(wb[(24-index)*4+:4]);
+      if(index<19)ch=hx(value[(18-index)*4+:4]);
+      else ch=hx(wb[(29-index)*4+:4]);
      end
     endcase
    end
