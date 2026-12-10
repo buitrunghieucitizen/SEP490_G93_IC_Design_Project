@@ -85,10 +85,7 @@ module isa20_interactive_parser(
         "TEST":decode=27;
 
         "ENC":decode=31;
-        "SAVE":decode=32;
-        "LOAD":decode=33;
         "DEC":decode=34;
-        "ERASE":decode=35;
         "HELP":decode=28;
         "STATUS":decode=29;
         "CLEAR":decode=30;
@@ -108,7 +105,7 @@ module isa20_interactive_parser(
  input [5:0] op;
  begin
     case(op)
-        14,17,19,20,24,25,27,31,32,33,34,35:nargs=1;
+        14,17,19,20,24,25,27,31:nargs=1;
         26,28,29,30:nargs=0;
         default:nargs=2;
     endcase
@@ -427,8 +424,7 @@ module isa20_interactive_parser(
           (a>9999||b>9999)) ||
          (command==24&&a>9999) ||
          (command==25&&a>39) ||
-         (command==27&&a!=20) ||
-         (command>=32&&command<=35&&a>15))
+         (command==27&&a!=20))
 
         error<=1;
 

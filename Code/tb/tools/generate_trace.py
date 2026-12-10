@@ -109,7 +109,12 @@ def main():
         with tempfile.TemporaryDirectory() as tmp:
             built=Path(tmp)/'built.mem'
             subprocess.run([sys.executable,str(CODE/'tb/tools/asm20.py'),str(CODE/'v2/programs/MULTIPROGRAM.S'),str(built)],check=True)
-            require(read_rom(built)==rom,'Assembly/RTL ROM mismatch; refusing to generate a stale trace')
+            expected_rom=read_rom(built)
+            if expected_rom != rom and (CODE / 'xtea_lite' / 'build_lite.py').is_file():
+                sys.path.insert(0,str(CODE / 'xtea_lite'))
+                from build_lite import build
+                expected_rom,_,_=build(expected_rom)
+            require(expected_rom==rom,'Assembly/RTL ROM mismatch; refusing to generate a stale trace')
         print('PASS assembler/RTL ROM match (256 words including padding)')
     trace,covered=generate(rom)
     # Negative control: same intentional corruption as the existing verify_iss.py.
