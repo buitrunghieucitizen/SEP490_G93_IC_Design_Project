@@ -15,8 +15,8 @@ Supports:
   Label  : name:  (for example ok_beq:)
 
 Usage:
-  python3 tb/tools/asm20.py tb/programs/test_all_20.S tb/programs/test_all_20.mem
-  python3 tb/tools/asm20.py tb/programs/test_fault.S tb/programs/test_fault.mem
+  python3 tb/tools/asm20.py example_add.S example_add.mem
+  python3 tb/tools/asm20.py v2/programs/MULTIPROGRAM.S program_multi_mmio.mem
 
 Output .mem file: one 32-bit hex word per line, no 0x prefix,
 so $readmemh in instruction_memory.v can load it.
