@@ -6,7 +6,7 @@
 
 module pc (
     input  wire        clk,        // Clock
-    input  wire        rst,        // Synchronous reset tich cuc cao
+    input  wire        rst,        // Synchronous active-high reset
     input  wire [31:0] pc_next,    // Next PC value (from datapath)
     output reg  [31:0] pc_current  // Gia tri PC hien tai
 );
