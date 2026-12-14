@@ -1,8 +1,8 @@
-# CPU RISC-V 32-bit Single-Cycle
+# 32-bit Single-Cycle RISC-V CPU
 
-Đồ án hiện thực CPU single-cycle bằng **Verilog-2001** (`.v`). Mỗi instruction hợp lệ được thực hiện trong một chu kỳ clock. Thiết kế dùng ROM/RAM đọc tổ hợp; RAM ghi tại cạnh lên.
+A single-cycle CPU in **Verilog-2001** (`.v`): one valid instruction per clock cycle, combinational-read ROM/RAM, RAM write on the rising edge.
 
-## Cấu trúc và hierarchy
+## Structure and hierarchy
 
 ```text
 cpu_top
@@ -16,42 +16,42 @@ cpu_top
     └── u_data_mem: data_memory
 ```
 
-`cpu_top` là top của lõi. [fpga_debug_wrapper](src/fpga_debug_wrapper.v) là top tùy chọn cho demo, gồm CPU và mux chọn một trong PC/instruction/ALU result/writeback ra `debug_data`. Wrapper chưa gán chân FPGA. CPU có 32 thanh ghi 32-bit, 2 cổng đọc tổ hợp, 1 cổng ghi đồng bộ; x0 luôn đọc bằng 0 và không nhận ghi.
+`cpu_top` is the core top. [fpga_debug_wrapper](src/fpga_debug_wrapper.v) is an optional demo top: CPU plus a mux selecting PC/instruction/ALU result/writeback for `debug_data`, with no FPGA pins yet. The CPU has 32×32-bit registers, 2 combinational read ports, 1 synchronous write port; x0 always reads 0 and never accepts writes.
 
-## Tập lệnh được hỗ trợ
+## Supported instructions
 
-Decoder mặc định chỉ chấp nhận đúng 20 instruction dưới đây; các opcode/subencoding khác tạo `illegal_instr`, giữ PC và đưa CPU vào trạng thái `halted` cho đến reset.
+The decoder accepts only these 20 instructions. Other opcodes/sub-encodings raise `illegal_instr`, hold PC, and halt the CPU until reset.
 
-| Nhóm | Instructions |
+| Group | Instructions |
 |---|---|
 | R-type | ADD, SUB, AND, OR, XOR, SLL, SRL, SRA |
 | I-type arithmetic | ADDI, ANDI, ORI, XORI |
-| Memory | LW, SW (word 32-bit, địa chỉ căn chỉnh 4 byte) |
+| Memory | LW, SW (32-bit word, 4-byte aligned address) |
 | Branch | BEQ, BNE |
 | Jump | JAL, JALR |
 | Upper immediate | LUI, AUIPC |
 
-ALU vẫn giữ phép so sánh SLT/SLTU để có thể mở rộng, nhưng control unit không phát lệnh cho chúng. Các lệnh SLTI/SLTIU, SLLI/SRLI/SRAI, branch khác, byte/halfword load/store, MUL/DIV không được CPU hỗ trợ; chúng báo lệnh không hợp lệ. Phần ALU dư không đồng nghĩa CPU đã triển khai các instruction tương ứng.
+The ALU keeps SLT/SLTU for possible extension, but control never issues them. SLTI/SLTIU, SLLI/SRLI/SRAI, other branches, byte/halfword load/store, and MUL/DIV are unsupported and illegal. Extra ALU logic does not mean those instructions exist.
 
-## Clock, reset, bộ nhớ và chương trình
+## Clock, reset, memory, and program
 
-- `clk`: clock hệ thống; PC/RF dùng cạnh lên.
-- `rst`: reset đồng bộ, active-high. PC về 0; toàn bộ thanh ghi x1–x31 được xóa, x0 vẫn bằng 0; các cờ lỗi và `halted` được xóa. Reset chặn mọi ghi register/RAM.
-- RAM dữ liệu **không bị xóa bởi reset CPU**; nội dung được giữ lại qua reset.
-- IMEM mặc định 256 word (1 KiB), địa chỉ byte bắt đầu từ 0, đọc tổ hợp.
-- DMEM mặc định 128 word × 32 bit = 4,096 bit (512 byte), địa chỉ byte bắt đầu từ 0, đọc tổ hợp và ghi đồng bộ. `DMEM_SIZE` vẫn là parameter để cấu hình dung lượng lớn hơn.
-- Chỉ hỗ trợ instruction dài 32 bit và `LW`/`SW` căn chỉnh 4 byte. Dữ liệu word theo quy ước little-endian; chưa có byte/halfword access.
-- Địa chỉ được kiểm tra đầy đủ trước khi dùng làm chỉ số word; địa chỉ cao không bị alias về đầu RAM.
-- `cpu_top` có parameter `MEM_FILE` (mặc định `src/program.mem`), `IMEM_DEPTH` và `DMEM_SIZE` (mặc định 128 word). Đường dẫn `.mem` được tính từ **thư mục làm việc hiện tại** của simulator. Khi chạy `tb_cpu`, có thể truyền `+PROGRAM=đường_dẫn.mem` để chọn chương trình.
-- Mỗi dòng `.mem` là một word instruction 32-bit dạng hexadecimal, không có tiền tố `0x`. Không thay đường dẫn thành `tb/programs/program.mem` nếu muốn chạy chương trình trong `src/program.mem`; đây là hai file khác nhau.
-- Trong Gowin, giữ `program.mem` ở `src/program.mem` bên dưới thư mục project (hoặc cấu hình parameter `MEM_FILE` trỏ đúng vị trí tương đối trong project). Gowin EDA chưa chạy trong lần kiểm tra này, nên cần xác nhận ROM được nạp từ file bằng báo cáo synthesis/simulation của phiên bản tool đang dùng.
-- `$readmemh` nạp các dòng có trong file; nếu file ngắn hơn ROM, các word chưa nạp không có giá trị xác định. Chương trình cần tránh chạy tuần tự vào vùng chưa khởi tạo (thường kết thúc bằng vòng lặp).
+- `clk`: system clock. PC and the register file use the rising edge.
+- `rst`: synchronous active-high. PC=0, x1–x31 cleared, x0 stays 0, error flags/`halted` cleared, all register/RAM writes blocked.
+- Data RAM is **not cleared by CPU reset**. Its contents survive reset.
+- IMEM: 256 words (1 KiB) by default, byte addresses from 0, combinational read.
+- DMEM: 128 words × 32 bits = 4,096 bits (512 bytes) by default, byte addresses from 0, combinational read, synchronous write. `DMEM_SIZE` remains configurable.
+- Only 32-bit instructions and 4-byte aligned `LW`/`SW`; little-endian words; no byte/halfword access yet.
+- Addresses are fully checked before indexing; high addresses never alias to RAM start.
+- `cpu_top` parameters: `MEM_FILE` (default `src/program.mem`), `IMEM_DEPTH`, `DMEM_SIZE` (default 128 words). The `.mem` path is relative to the simulator's **current working folder**. `tb_cpu` accepts `+PROGRAM=path.mem`.
+- Each `.mem` line: one 32-bit hex instruction word, no `0x`. `tb/programs/program.mem` and `src/program.mem` are different files; do not swap paths.
+- In Gowin, keep `program.mem` at `src/program.mem` under the project, or set `MEM_FILE` to the correct relative path. Gowin EDA was not run in this check; confirm ROM loading from your tool version's synthesis/simulation report.
+- `$readmemh` loads file lines; words beyond a short file are undefined. Programs must not run into uninitialized ROM, and usually end in a loop.
 
-Khi có instruction illegal, fetch/data/target sai căn chỉnh hoặc địa chỉ ngoài vùng nhớ, CPU chặn ghi của instruction gây lỗi, giữ PC tại instruction gây lỗi, bật cờ trạng thái tương ứng và giữ `halted` đến reset. Đây là cơ chế debug đơn giản, không phải trap chuẩn RISC-V. Với branch, chỉ kiểm tra đích khi branch được lấy. JAL/JALR có đích lỗi sẽ không ghi thanh ghi link. JALR chỉ xóa bit 0; bit 1 bằng 1 vẫn tạo lỗi căn chỉnh cho instruction 32-bit.
+On illegal instruction, misaligned fetch/data/target, or out-of-memory address, the CPU blocks that instruction's writes, holds PC there, sets the matching flag, and stays `halted` until reset — a simple debug mechanism, not a RISC-V trap. Branch targets are checked only if taken. Bad-target JAL/JALR writes no link register. JALR clears only bit 0; bit 1 set to 1 still faults alignment for 32-bit instructions.
 
-## Chạy mô phỏng bằng Icarus Verilog
+## Running simulation with Icarus Verilog
 
-Chạy lệnh từ thư mục gốc repository (`D:\Fall 2026\DO AN`) để đường dẫn mặc định `src/program.mem` được phân giải đúng. Trên máy này, executable được cài tại `E:\down\iverilog\bin`; nếu PATH đã cấu hình, có thể gọi ngắn `iverilog` và `vvp`.
+Run from the repository root (`D:\Fall 2026\DO AN`) so `src/program.mem` resolves. Here executables are at `E:\down\iverilog\bin`; with PATH set, call `iverilog`/`vvp` directly.
 
 ```powershell
 New-Item -ItemType Directory -Force out | Out-Null
@@ -62,81 +62,81 @@ E:\down\iverilog\bin\iverilog.exe -g2001 -Wall -s tb_cpu -o out\tb_cpu.vvp src\a
 E:\down\iverilog\bin\vvp.exe out\tb_cpu.vvp
 ```
 
-Để biên dịch/chạy toàn bộ unit, integration, demo và wrapper tests:
+To compile and run all unit, integration, demo, and wrapper tests:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tb\run_regression.ps1
 ```
 
-Các testbench unit, CPU và demo đều ghi waveform VCD dưới `out/`. Ví dụ mở waveform CPU bằng GTKWave:
+The unit, CPU, and demo testbenches write VCD waveforms under `out/`. For example, open the CPU waveform with GTKWave:
 
 ```powershell
 E:\down\iverilog\bin\gtkwave.exe .\out\waveform_cpu.vcd
 ```
 
-File tương ứng: `waveform_alu.vcd`, `waveform_control_unit.vcd`, `waveform_immediate_gen.vcd`, `waveform_memory.vcd`, `waveform_cpu.vcd`, `waveform_demo_sum.vcd`, `waveform_fpga_debug_wrapper.vcd`. Trong GTKWave, chọn các tín hiệu ở cây bên trái rồi thêm vào vùng waveform. VCD chỉ dump tín hiệu cần quan sát, không dump toàn bộ mảng RAM.
+Files: `waveform_alu.vcd`, `waveform_control_unit.vcd`, `waveform_immediate_gen.vcd`, `waveform_memory.vcd`, `waveform_cpu.vcd`, `waveform_demo_sum.vcd`, `waveform_fpga_debug_wrapper.vcd`. In GTKWave, add signals from the left tree. VCDs dump only observed signals, not the whole RAM array.
 
-Mặc định script dùng Icarus trong `E:\down\iverilog\bin`; có thể truyền `-Iverilog` và `-Vvp` để trỏ sang cài đặt khác. Testbench lấy mẫu sau cạnh clock và sau nonblocking updates; regression dừng với exit code khác 0 khi compile fail, có FAIL hoặc thiếu thông báo PASS. Để chạy chương trình khác, dùng `E:\down\iverilog\bin\vvp.exe out\tb_cpu.vvp +PROGRAM=tb/programs/program.mem`; chế độ này chạy 100 chu kỳ rồi in PC/trạng thái, không tuyên bố chương trình đúng expected.
+Default Icarus: `E:\down\iverilog\bin`; pass `-Iverilog`/`-Vvp` for another install. Testbenches sample after the clock edge and nonblocking updates. Regression exits with a code other than 0 on compile failure, FAIL, or missing PASS. Another program: `E:\down\iverilog\bin\vvp.exe out\tb_cpu.vvp +PROGRAM=tb/programs/program.mem` — 100 cycles, prints PC/status, claims no expected match.
 
-## Trạng thái kiểm thử
+## Test status
 
-Bảng dưới đây ghi kết quả thực tế của regression Icarus ngày 2026-10-19.
+Actual Icarus regression results, 2026-10-19:
 
-| Lệnh | Trạng thái `tb_cpu` | Expected được kiểm tra |
+| Instruction | `tb_cpu` status | Expected value checked |
 |---|---|---|
-| ADD | PASS | x3 = 8; thêm ca tràn 32-bit |
-| SUB | PASS | x4 = 2; thêm ca tràn 32-bit |
+| ADD | PASS | x3 = 8; plus a 32-bit overflow case |
+| SUB | PASS | x4 = 2; plus a 32-bit overflow case |
 | AND | PASS | x5 = 1 |
 | OR | PASS | x6 = 7 |
 | XOR | PASS | x7 = 6 |
-| SLL | PASS | x8 = 40; thêm shift 31 |
-| SRL | PASS | x9 = `0x10000000`; kiểm tra shift 0 |
-| SRA | PASS | x11 = `0xF0000000`; rs2=35 chỉ dùng 5 bit thấp |
-| ADDI | PASS | immediate âm/dương, nguồn x0 và chuỗi phụ thuộc |
-| ANDI | PASS | immediate âm `-1` |
-| ORI | PASS | immediate âm `-1` |
-| XORI | PASS | immediate âm `-1` |
-| LW | PASS | đọc lại hai word đã SW |
-| SW | PASS | ghi hai địa chỉ word khác nhau |
-| BEQ | PASS | taken và not-taken; nhánh không lấy bỏ qua kiểm tra đích |
-| BNE | PASS | taken/not-taken, vòng lặp nhánh lùi |
-| JAL | PASS | kiểm tra target và PC+4 trong rd |
-| JALR | PASS | kiểm tra target/link và trường hợp rs1=rd |
-| LUI | PASS | tạo `0x80000000` |
-| AUIPC | PASS | tại PC=116, kết quả x20=116 |
+| SLL | PASS | x8 = 40; plus shift 31 |
+| SRL | PASS | x9 = `0x10000000`; shift 0 checked |
+| SRA | PASS | x11 = `0xF0000000`; rs2=35 uses only the low 5 bits |
+| ADDI | PASS | negative/positive immediate, x0 source, and a dependency chain |
+| ANDI | PASS | negative immediate `-1` |
+| ORI | PASS | negative immediate `-1` |
+| XORI | PASS | negative immediate `-1` |
+| LW | PASS | reads back two words stored by SW |
+| SW | PASS | writes two different word addresses |
+| BEQ | PASS | taken and not-taken; a not-taken branch skips the target check |
+| BNE | PASS | taken/not-taken, backward branch loop |
+| JAL | PASS | target and PC+4 in rd checked |
+| JALR | PASS | target/link and the rs1=rd case checked |
+| LUI | PASS | builds `0x80000000` |
+| AUIPC | PASS | at PC=116, result x20=116 |
 
-| Bộ test | Kết quả mô phỏng gần nhất |
+| Test set | Latest simulation result |
 |---|---|
-| `tb_alu` | PASS: 29 kiểm tra, 0 lỗi |
-| `tb_cpu` | PASS: 91 assertions; 20 lệnh, datapath, reset và fault cases |
-| Negative cases | PASS: opcode/lệnh ngoài phạm vi, funct sai, load/store funct3 sai; lỗi alignment/range chặn side effect |
+| `tb_alu` | PASS: 29 checks, 0 errors |
+| `tb_cpu` | PASS: 91 assertions; 20 instructions, datapath, reset, and fault cases |
+| Negative cases | PASS: out-of-scope opcode/instruction, wrong funct, wrong load/store funct3; alignment/range errors block side effects |
 
-| Testbench | Phạm vi | Kết quả thực tế |
+| Testbench | Scope | Actual result |
 |---|---|---|
-| `tb_control_unit` | 20 encoding hợp lệ và 8 lệnh/mã hóa không hợp lệ | PASS: 28 checks |
-| `tb_immediate_gen` | I/S/B/U/J, immediate dương/âm, J/B offsets | PASS: 12 checks |
-| `tb_memory` | IMEM read/boundary/alignment/range; DMEM sync write, async read, word cuối và địa chỉ 512 ngoài vùng | PASS: 12 checks |
-| `tb_demo_sum` | Chương trình tổng 1..10; x3/x4/DMEM[0] = 55 | PASS: 6 checks |
-| `tb_fpga_debug_wrapper` | Chọn PC, instruction, ALU result, writeback và trạng thái | PASS: 5 checks |
+| `tb_control_unit` | 20 valid encodings and 8 invalid instructions/encodings | PASS: 28 checks |
+| `tb_immediate_gen` | I/S/B/U/J, positive/negative immediate, J/B offsets | PASS: 12 checks |
+| `tb_memory` | IMEM read/boundary/alignment/range; DMEM sync write, async read, last word, and address 512 out of range | PASS: 12 checks |
+| `tb_demo_sum` | Sum 1..10 program; x3/x4/DMEM[0] = 55 | PASS: 6 checks |
+| `tb_fpga_debug_wrapper` | Select PC, instruction, ALU result, writeback, and status | PASS: 5 checks |
 
-## Demo: tổng số nguyên từ 1 đến 10
+## Demo: sum of integers from 1 to 10
 
-File [demo_sum_1_to_10.mem](tb/programs/demo_sum_1_to_10.mem) chạy loop bằng ADDI, ADD và BNE, sau đó SW/LW kết quả và lặp bằng JAL. Testbench [tb_demo_sum.v](tb/tb_demo_sum.v) tự kiểm tra x3=55, x4=55, DMEM[0]=55 và không có cờ fault.
+[demo_sum_1_to_10.mem](tb/programs/demo_sum_1_to_10.mem) loops with ADDI/ADD/BNE, stores/loads via SW/LW, then loops with JAL. [tb_demo_sum.v](tb/tb_demo_sum.v) self-checks x3=55, x4=55, DMEM[0]=55, no fault flag.
 
-| PC | Instruction | Tác dụng |
+| PC | Instruction | Effect |
 |---:|---|---|
-| `0x00` | `ADDI x1,x0,1` | Khởi tạo i=1 |
-| `0x04` | `ADDI x2,x0,11` | Giới hạn loop (exclusive) |
-| `0x08` | `ADDI x3,x0,0` | Khởi tạo sum=0 |
+| `0x00` | `ADDI x1,x0,1` | Initialize i=1 |
+| `0x04` | `ADDI x2,x0,11` | Loop limit (exclusive) |
+| `0x08` | `ADDI x3,x0,0` | Initialize sum=0 |
 | `0x0C` | `ADD x3,x3,x1` | sum += i |
 | `0x10` | `ADDI x1,x1,1` | i++ |
-| `0x14` | `BNE x1,x2,-8` | Lặp về `0x0C` khi i != 11 |
-| `0x18` | `SW x3,0(x0)` | Lưu 55 vào DMEM word 0 |
-| `0x1C` | `LW x4,0(x0)` | Đọc lại 55 vào x4 |
-| `0x20` | `JAL x0,0` | Giữ CPU trong vòng lặp cuối |
+| `0x14` | `BNE x1,x2,-8` | Loop back to `0x0C` while i != 11 |
+| `0x18` | `SW x3,0(x0)` | Store 55 in DMEM word 0 |
+| `0x1C` | `LW x4,0(x0)` | Read 55 back into x4 |
+| `0x20` | `JAL x0,0` | Keep the CPU in the final loop |
 
-Chạy `tb/run_regression.ps1` để kiểm chứng demo. Trên FPGA, chọn `debug_select=00` để quan sát PC, `01` instruction, `10` ALU result, `11` writeback; cần board/pin mapping cụ thể trước khi nối GPIO/LED.
+Verify with `tb/run_regression.ps1`. On FPGA, `debug_select=00` PC, `01` instruction, `10` ALU result, `11` writeback. Board/pin mapping is required before wiring GPIO/LEDs.
 
-## Ghi chú triển khai
+## Implementation notes
 
-RTL hiện dùng truy cập ROM/RAM bất đồng bộ để giữ ngữ nghĩa single-cycle. Khả năng suy luận BSRAM/Distributed RAM/LUT-FF và timing phải được xác nhận bằng Gowin EDA; README này không khẳng định đã synthesis hoặc chạy trên FPGA. Chưa có mã chip/package/board được chốt trong project và thư mục constraints đang trống, vì vậy không có pin assignment.
+Asynchronous ROM/RAM access keeps single-cycle behavior. BSRAM/Distributed RAM/LUT-FF inference and timing need Gowin EDA confirmation; this README claims no synthesis or FPGA run. No chip/package/board is fixed yet and constraints are empty, so no pin assignment exists.
