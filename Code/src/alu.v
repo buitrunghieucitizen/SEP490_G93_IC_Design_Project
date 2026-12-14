@@ -5,7 +5,7 @@ module alu (
     input  wire [31:0] a,          // Operand A (tu rs1)
     input  wire [31:0] b,          // Operand B (from rs2 or immediate)
     input  wire [ 3:0] alu_ctrl,   // Operation select
-    output reg  [31:0] result,     // Ket qua
+    output reg  [31:0] result,     // Result
     output wire        zero        // Zero flag: result == 0
 );
 
