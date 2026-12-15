@@ -1,15 +1,19 @@
-﻿# Simulation output
+# Simulation & build outputs
 out/
+build/
 *.vvp
 *.vcd
 *.fst
+*.out
+__pycache__/
+*.pyc
 
-# VS Code
-.vscode/settings.json
+# Gowin EDA generated files
+Project_Capstone/impl/
+*.gprj.user
+*.bak
 
-# OS
+# OS & IDE
 Thumbs.db
 .DS_Store
-
-# Gowin
-*.bak
+.vscode/settings.json

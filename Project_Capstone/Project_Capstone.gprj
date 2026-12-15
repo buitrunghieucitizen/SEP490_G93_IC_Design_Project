@@ -1,0 +1,31 @@
+<?xml version="1" encoding="UTF-8"?>
+<!DOCTYPE gowin-fpga-project>
+<Project>
+    <Template>FPGA</Template>
+    <Version>5</Version>
+    <Device name="GW5A-25A" pn="GW5A-LV25UG324C2/I1">gw5a25a-008</Device>
+    <FileList>
+        <File path="src/alu.v" type="file.verilog" enable="1"/>
+        <File path="src/control_unit.v" type="file.verilog" enable="1"/>
+        <File path="src/cpu_isa20_interactive.v" type="file.verilog" enable="1"/>
+        <File path="src/data_memory_mmio_v2.v" type="file.verilog" enable="1"/>
+        <File path="src/datapath_isa20_interactive.v" type="file.verilog" enable="1"/>
+        <File path="src/immediate_gen.v" type="file.verilog" enable="1"/>
+        <File path="src/instruction_memory.v" type="file.verilog" enable="1"/>
+        <File path="src/isa20_encoder.v" type="file.verilog" enable="1"/>
+        <File path="src/isa20_interactive_engine.v" type="file.verilog" enable="1"/>
+        <File path="src/isa20_interactive_parser.v" type="file.verilog" enable="1"/>
+        <File path="src/isa20_interactive_tx.v" type="file.verilog" enable="1"/>
+        <File path="src/led7_scan_signed_595.v" type="file.verilog" enable="1"/>
+        <File path="src/program_counter.v" type="file.verilog" enable="1"/>
+        <File path="src/register_file.v" type="file.verilog" enable="1"/>
+        <File path="src/signed_result_to_bcd8.v" type="file.verilog" enable="1"/>
+        <File path="src/uart_cpu_isa20_interactive_top.v" type="file.verilog" enable="1"/>
+        <File path="src/uart_rx.v" type="file.verilog" enable="1"/>
+        <File path="src/uart_tx.v" type="file.verilog" enable="1"/>
+        <File path="src/Project_Capstone.cst" type="file.cst" enable="1"/>
+        <File path="src/FPGA_DOAN.sdc" type="file.sdc" enable="1"/>
+        <File path="src/program.mem" type="file.other" enable="1"/>
+        <File path="src/program_multi_mmio.mem" type="file.other" enable="1"/>
+    </FileList>
+</Project>
