@@ -1,14 +1,14 @@
 `timescale 1ns/1ps
 module tb_isa20_interactive_parser;
  reg clk=0;always #10 clk=~clk;reg reset_n=0,busy=0,rx_valid=0;reg [7:0] rx_data=0;
- wire [4:0] id;wire [31:0] a,b;wire valid,error,parsing;
+ wire [5:0] id;wire [31:0] a,b;wire valid,error,parsing;
  integer checks=0,accepted=0,rejected=0;
- reg [4:0] last_id;reg [31:0] last_a,last_b;
+ reg [5:0] last_id;reg [31:0] last_a,last_b;
  isa20_interactive_parser dut(.clk(clk),.reset_n(reset_n),.busy(busy),.rx_data(rx_data),.rx_valid(rx_valid),.id(id),.a(a),.b(b),.valid(valid),.error(error),.parsing(parsing));
  always @(negedge clk)begin if(valid)begin accepted=accepted+1;last_id=id;last_a=a;last_b=b;end if(error)rejected=rejected+1;end
  task chr;input [7:0] c;begin @(negedge clk);#1;rx_data=c;rx_valid=1;@(negedge clk);#1;rx_valid=0;end endtask
  task text;input [8*64-1:0] s;integer j;begin for(j=63;j>=0;j=j-1)if(s[j*8+:8]!=0)chr(s[j*8+:8]);end endtask
- task good;input [8*64-1:0] s;input [4:0] op;input [31:0] va,vb;integer ac,er;
+ task good;input [8*64-1:0] s;input [5:0] op;input [31:0] va,vb;integer ac,er;
  begin ac=accepted;er=rejected;text(s);chr(13);repeat(150)@(posedge clk);#1;
  if(accepted!=ac+1||rejected!=er||last_id!==op||last_a!==va||last_b!==vb)$fatal(1,"Parser %0s: id=%d a=%h b=%h valid=%d error=%d",s,last_id,last_a,last_b,accepted-ac,rejected-er);checks=checks+1;end endtask
  task bad;input [8*64-1:0] s;integer ac,er;

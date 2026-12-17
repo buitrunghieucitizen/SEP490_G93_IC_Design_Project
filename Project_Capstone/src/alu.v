@@ -2,15 +2,15 @@
 // SLT/SLTU remain available as reusable ALU extensions but are not decoded.
 
 module alu (
-    input  wire [31:0] a,          // Operand A (tu rs1)
-    input  wire [31:0] b,          // Operand B (tu rs2 hoac immediate)
-    input  wire [ 3:0] alu_ctrl,   // Chon phep tinh
-    output reg  [31:0] result,     // Ket qua
+    input  wire [31:0] a,          // Operand A (from rs1)
+    input  wire [31:0] b,          // Operand B (from rs2 or immediate)
+    input  wire [ 3:0] alu_ctrl,   // Operation select
+    output reg  [31:0] result,     // Result
     output wire        zero        // Zero flag: result == 0
 );
 
     // -------------------------------------------------------------------------
-    // ALU Control Encoding (khop voi control_unit.v)
+    // ALU control encoding (matches control_unit.v)
     // -------------------------------------------------------------------------
     localparam ALU_ADD  = 4'b0000;
     localparam ALU_SUB  = 4'b0001;
@@ -24,8 +24,8 @@ module alu (
     localparam ALU_SLTU = 4'b1001;
 
     // -------------------------------------------------------------------------
-    // Intermediate signals (ro rang tung phep, de doc waveform)
-    // Tat ca duoc tinh song song - FPGA thuc hien dong thoi, roi MUX chon
+    // Intermediate signals, one per operation for clear waveforms
+    // All results are computed in parallel, then a MUX selects one
     // -------------------------------------------------------------------------
     wire [31:0] add_result;
     wire [31:0] sub_result;
@@ -44,8 +44,8 @@ module alu (
     assign or_result   = a | b;
     assign xor_result  = a ^ b;
     assign sll_result  = a << b[4:0];                        // Barrel shifter trai
-    assign srl_result  = a >> b[4:0];                        // Barrel shifter phai (logic)
-    assign sra_result  = $signed(a) >>> b[4:0];              // Barrel shifter phai (arithmetic)
+    assign srl_result  = a >> b[4:0];                        // Logical right barrel shifter
+    assign sra_result  = $signed(a) >>> b[4:0];              // Arithmetic right barrel shifter
     assign slt_result  = ($signed(a) < $signed(b)) ? 32'd1 : 32'd0;  // Signed comparator
     assign sltu_result = (a < b)                  ? 32'd1 : 32'd0;   // Unsigned comparator
 
@@ -68,7 +68,7 @@ module alu (
         endcase
     end
 
-    // Zero flag - 32-input NOR gate tren FPGA
+    // Zero flag, a 32-input NOR on the FPGA
     assign zero = (result == 32'd0);
 
 endmodule
