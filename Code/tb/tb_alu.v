@@ -11,7 +11,7 @@
 
 module tb_alu;
 
-    // DUT signals: reg for inputs, wire for outputs
+    // DUT signals - dung reg cho input, wire cho output
     reg  [31:0] a, b;
     reg  [3:0]  alu_ctrl;
     wire [31:0] result;

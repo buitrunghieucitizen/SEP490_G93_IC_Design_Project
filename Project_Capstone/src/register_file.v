@@ -9,16 +9,16 @@
 
 module register_file (
     input  wire        clk,        // Clock
-    input  wire        rst,        // Synchronous reset
-    // Read ports (asynchronous)
-    input  wire [4:0]  rs1_addr,   // Source register 1 address (instr[19:15])
-    input  wire [4:0]  rs2_addr,   // Source register 2 address (instr[24:20])
-    output wire [31:0] rs1_data,   // Source register 1 data
-    output wire [31:0] rs2_data,   // Source register 2 data
-    // Write port (synchronous)
-    input  wire [4:0]  rd_addr,    // Destination register address (instr[11:7])
-    input  wire [31:0] rd_data,    // Data to write
-    input  wire        reg_write   // Write enable (from control_unit)
+    input  wire        rst,        // Synchronous reset (tuy chon - xem ghi chu)
+    // Doc port (asynchronous - ket qua ngay lap tuc)
+    input  wire [4:0]  rs1_addr,   // Dia chi thanh ghi nguon 1 (instr[19:15])
+    input  wire [4:0]  rs2_addr,   // Dia chi thanh ghi nguon 2 (instr[24:20])
+    output wire [31:0] rs1_data,   // Du lieu thanh ghi nguon 1
+    output wire [31:0] rs2_data,   // Du lieu thanh ghi nguon 2
+    // Ghi port (synchronous)
+    input  wire [4:0]  rd_addr,    // Dia chi thanh ghi dich (instr[11:7])
+    input  wire [31:0] rd_data,    // Du lieu can ghi
+    input  wire        reg_write   // Tin hieu cho phep ghi (tu control_unit)
 );
 
     // -------------------------------------------------------------------------
@@ -27,13 +27,13 @@ module register_file (
     reg [31:0] regfile [0:31];
 
     // -------------------------------------------------------------------------
-    // Synchronous write on the rising clock edge
-    // IMPORTANT: never write x0, it must stay 0
+    // Ghi dong bo - rising edge clk
+    // QUAN TRONG: Khong ghi vao x0 (regfile[0] luon phai = 0)
     // -------------------------------------------------------------------------
     integer i;
     always @(posedge clk) begin
         if (rst) begin
-            // Synchronous reset clears all registers
+            // Reset dong bo toan bo thanh ghi ve 0
             // Clear all registers on the synchronous CPU reset.
             for (i = 0; i < 32; i = i + 1)
                 regfile[i] <= 32'd0;

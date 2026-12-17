@@ -18,12 +18,12 @@ module immediate_gen (
 );
 
     // -------------------------------------------------------------------------
-    // Opcode taken from the instruction to select the immediate type
+    // Opcode trich tu instruction de xac dinh loai immediate
     // -------------------------------------------------------------------------
     wire [6:0] opcode = instr[6:0];
 
     // -------------------------------------------------------------------------
-    // Opcode constants (matches control_unit.v)
+    // Opcode constants (khop voi control_unit.v)
     // -------------------------------------------------------------------------
     localparam OP_I_ARITH = 7'b001_0011; // ADDI, SLTI, ANDI, ORI, XORI, SLLI, ...
     localparam OP_LOAD    = 7'b000_0011; // LW, LH, LB, ...
@@ -35,8 +35,8 @@ module immediate_gen (
     localparam OP_AUIPC   = 7'b001_0111; // AUIPC
 
     // -------------------------------------------------------------------------
-    // Decode the immediate for each instruction format
-    // All are sign-extended to 32 bits, except U-type
+    // Giai ma immediate theo dinh dang cua tung loai lenh
+    // Tat ca duoc sign-extended len 32-bit (tru U-type)
     // -------------------------------------------------------------------------
     always @(*) begin
         case (opcode)
@@ -62,7 +62,7 @@ module immediate_gen (
             // ------------------------------------------------------------------
             // B-type: BEQ, BNE, BLT, BGE, BLTU, BGEU
             // imm = sign_extend({instr[31], instr[7], instr[30:25], instr[11:8], 1'b0})
-            // Bit 0 is always 0 (instruction aligned)
+            // Bit 0 luon = 0 (instruction aligned)
             // ------------------------------------------------------------------
             OP_BRANCH:
                 imm = {{19{instr[31]}}, instr[31], instr[7],
@@ -70,7 +70,7 @@ module immediate_gen (
 
             // ------------------------------------------------------------------
             // U-type: LUI, AUIPC
-            // imm = {instr[31:12], 12'b0}  (high bits are not sign-extended)
+            // imm = {instr[31:12], 12'b0}  (khong sign-extend bit cao)
             // ------------------------------------------------------------------
             OP_LUI,
             OP_AUIPC:
@@ -85,7 +85,7 @@ module immediate_gen (
                        instr[20], instr[30:21], 1'b0};
 
             // ------------------------------------------------------------------
-            // Default: return 0 (NOP or unknown instruction)
+            // Default: tra ve 0 (NOP, hoac instruction khong ro)
             // ------------------------------------------------------------------
             default:
                 imm = 32'd0;

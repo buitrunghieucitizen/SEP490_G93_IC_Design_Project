@@ -1,23 +1,23 @@
 # SEP490 G93 — Design and Implementation of a 32-bit RISC-V Processor
 
-Install, RTL simulation, FPGA deployment, and UART use for **ISA20 Interactive** on Windows 10/11.
+Hướng dẫn cài đặt, mô phỏng RTL, triển khai FPGA và sử dụng giao diện UART của phiên bản **ISA20 Interactive** trên Windows 10/11.
 
-## 1. Introduction
+## 1. Giới thiệu
 
-A 32-bit single-cycle RISC-V processor in Verilog HDL, with 20 RV32I instructions. The CPU runs machine code in Instruction Memory. Calculator, SUM, Fibonacci, and TEST20 demos use UART through MMIO. In Interactive mode, you type an instruction and operands on the computer; the design encodes real machine code, runs it on the CPU datapath, and shows the result on UART and the 7-segment LED.
+Project triển khai bộ xử lý RISC-V 32-bit theo kiến trúc Single-Cycle bằng Verilog HDL, hỗ trợ 20 lệnh thuộc tập con RV32I. CPU chạy chương trình mã máy trong Instruction Memory; các chương trình demo Calculator, SUM, Fibonacci và TEST20 giao tiếp với UART thông qua MMIO. Chế độ Interactive cho phép nhập từng lệnh và toán hạng từ máy tính, mã hóa thành mã máy thực tế, thực thi bằng datapath CPU và quan sát kết quả qua UART và LED 7 đoạn.
 
-| Item | Value |
+| Thông số | Giá trị |
 |---|---|
 | Board | ACG525 |
 | FPGA | Gowin GW5A-LV25UG324C2/I1 (GW5A-25A) |
-| Target clock | 50 MHz (20 ns) |
-| Register File | 32 registers × 32 bit, x0 = 0 |
+| Clock mục tiêu | 50 MHz (20 ns) |
+| Register File | 32 thanh ghi × 32 bit, x0 = 0 |
 | Instruction Memory | 256 word × 32 bit (1024 byte) |
-| Data Memory | 128 word × 32 bit (512 byte), outside the MMIO region |
-| UART | 115200 baud, 8N1, no flow control |
-| Deployment top module | `uart_cpu_isa20_interactive_top` |
+| Data Memory | 128 word × 32 bit (512 byte), ngoài vùng MMIO |
+| UART | 115200 baud, 8N1, không flow control |
+| Top module triển khai | `uart_cpu_isa20_interactive_top` |
 
-Supported instructions:
+Tập lệnh hỗ trợ:
 
 - R-type: `ADD`, `SUB`, `AND`, `OR`, `XOR`, `SLL`, `SRL`, `SRA`.
 - I-type arithmetic: `ADDI`, `ANDI`, `ORI`, `XORI`.
@@ -26,82 +26,82 @@ Supported instructions:
 - Jump: `JAL`, `JALR`.
 - U-type: `LUI`, `AUIPC`.
 
-A 20-instruction subset, not full RV32I. Interactive mode uses instruction templates with fixed registers, not a general assembler or program loader.
+Đây là tập con 20 lệnh, không phải toàn bộ RV32I. Giao diện Interactive là bộ mẫu lệnh với các thanh ghi cố định, không phải assembler hoặc program loader tổng quát.
 
-## 2. Repository structure
+## 2. Cấu trúc repository
 
-Expected structure after all updates are integrated:
+Cấu trúc cần có sau khi tích hợp các bản cập nhật:
 
 ```text
 SEP490_G93_IC_Design_Project/
 ├── README.md
 ├── Code/
-│   ├── src/                         # RTL for simulation and ROM
+│   ├── src/                         # RTL dùng cho mô phỏng và ROM
 │   │   ├── alu.v
 │   │   ├── control_unit.v
 │   │   ├── register_file.v
 │   │   ├── program_multi_mmio.mem
 │   │   └── ...
-│   ├── tb/                          # 7 basic testbenches
+│   ├── tb/                          # 7 testbench cơ bản
 │   │   ├── run_regression.ps1
-│   │   └── tools/asm20.py            # Assembler for the 20-instruction subset
+│   │   └── tools/asm20.py            # Assembler cho tập con 20 lệnh
 │   ├── v2/
 │   │   ├── programs/                # MULTIPROGRAM.S, .mem, .disasm
-│   │   ├── sim/                     # 3 MultiProgram v2 testbenches
+│   │   ├── sim/                     # 3 testbench MultiProgram v2
 │   │   ├── src/
 │   │   └── tools/
-│   ├── isa20_verify/                # 5 ISA20 verification testbenches
+│   ├── isa20_verify/                # 5 testbench kiểm chứng ISA20
 │   │   └── run_isa20.py
 │   └── isa20_interactive/
-│       ├── src/                     # 7 Interactive RTL files (synced copy)
-│       ├── sim/                     # 3 Interactive testbenches + vectors
+│       ├── src/                     # 7 RTL Interactive (bản đã đồng bộ)
+│       ├── sim/                     # 3 testbench Interactive + vectors
 │       │   └── run_interactive.py
 │       └── tools/                   # verify_vectors.py, install.py
 └── Project_Capstone/
-    ├── Project_Capstone.gprj         # Open with Gowin EDA
+    ├── Project_Capstone.gprj         # Mở bằng Gowin EDA
     └── src/
         ├── Project_Capstone.cst      # Pin assignment
         ├── FPGA_DOAN.sdc             # Timing constraint
         ├── program_multi_mmio.mem
         ├── uart_cpu_isa20_interactive_top.v
-        └── ...                      # RTL for FPGA synthesis
+        └── ...                      # RTL dùng để tổng hợp FPGA
 ```
 
-`Code/src` and `Project_Capstone/src` must hold the same RTL in use and ROM. `sim`, `tb`, and `isa20_verify` are simulation only; do not add testbenches to the Gowin synthesis list.
+`Code/src` và `Project_Capstone/src` phải thống nhất nội dung các RTL đang sử dụng và file ROM. Các thư mục `sim`, `tb` và `isa20_verify` chỉ dành cho mô phỏng; không thêm testbench vào danh sách RTL tổng hợp của Gowin.
 
-## 3. Installing the software
+## 3. Cài đặt phần mềm
 
-| Tool | Purpose | Download / documentation |
+| Công cụ | Mục đích | Link tải / tài liệu |
 |---|---|---|
-| Git for Windows | Clone the repository, manage versions | [Git for Windows](https://git-scm.com/install/win) |
-| Python 3 (3.10+ recommended) | Run regression, assembler, and reference model | [Python for Windows](https://www.python.org/downloads/windows/) |
-| Icarus Verilog | Compile RTL and run testbenches (`iverilog`, `vvp`) | [Windows installer](https://bleyer.org/icarus/), [Icarus guide](https://steveicarus.github.io/iverilog/usage/installation.html) |
-| GTKWave (optional) | View VCD waveforms | [GTKWave documentation](https://gtkwave.github.io/gtkwave/index.html); may be installed with Icarus on Windows if the installer supports it |
-| Gowin EDA | Synthesis, Place & Route, Timing Analysis, and bitstream generation | [GOWIN EDA Download](https://www.gowinsemi.com/en/support/download_eda) |
-| Gowin Programmer | Program the bitstream over the programming cable | [GOWIN Programmer](https://www.gowinsemi.com/en/support/download_eda) |
-| Tera Term 5 | Send commands and receive UART replies | [Tera Term Releases](https://github.com/TeraTermProject/teraterm/releases), [project page](https://teratermproject.github.io/index-en.html) |
-| WCH USB-UART driver (if needed) | Get a COM port for the CH9102/CH910x chip | [CH343SER — WCH](https://www.wch-ic.com/downloads/CH343SER_ZIP.html) |
+| Git for Windows | Clone repository, quản lý phiên bản | [Git for Windows](https://git-scm.com/install/win) |
+| Python 3 (khuyến nghị 3.10+) | Chạy regression, assembler và mô hình tham chiếu | [Python for Windows](https://www.python.org/downloads/windows/) |
+| Icarus Verilog | Biên dịch RTL và chạy testbench (`iverilog`, `vvp`) | [Windows installer](https://bleyer.org/icarus/), [hướng dẫn Icarus](https://steveicarus.github.io/iverilog/usage/installation.html) |
+| GTKWave (tùy chọn) | Xem waveform VCD | [Tài liệu GTKWave](https://gtkwave.github.io/gtkwave/index.html); có thể cài kèm Icarus Windows nếu installer hỗ trợ |
+| Gowin EDA | Synthesis, Place & Route, Timing Analysis và tạo bitstream | [GOWIN EDA Download](https://www.gowinsemi.com/en/support/download_eda) |
+| Gowin Programmer | Nạp bitstream qua cáp lập trình | [GOWIN Programmer](https://www.gowinsemi.com/en/support/download_eda) |
+| Tera Term 5 | Gửi lệnh, nhận phản hồi UART | [Tera Term Releases](https://github.com/TeraTermProject/teraterm/releases), [trang dự án](https://teratermproject.github.io/index-en.html) |
+| WCH USB-UART driver (nếu cần) | Nhận COM cho chip CH9102/CH910x | [CH343SER — WCH](https://www.wch-ic.com/downloads/CH343SER_ZIP.html) |
 
-### 3.1. Installing Python and Git
+### 3.1. Cài Python và Git
 
-1. Download the right Windows x64 installer and run it.
-2. Make sure Python and Git work in the terminal. Turn on Add Python to PATH if the installer offers it.
-3. Open a new PowerShell window and check:
+1. Tải bộ cài Windows x64 phù hợp và chạy installer.
+2. Đảm bảo Python và Git dùng được trong terminal (bật Add Python to PATH nếu installer có lựa chọn này).
+3. Mở PowerShell mới và kiểm tra:
 
 ```powershell
 git --version
 python --version
 ```
 
-With Python Launcher, replace `python` with `py -3` below. The scripts use only the standard library; no pip packages or RISC-V GCC are needed for regression.
+Nếu máy dùng Python Launcher, có thể thay `python` bằng `py -3` trong các lệnh bên dưới. Các script Python hiện tại sử dụng thư viện chuẩn; không cần cài gói pip hoặc RISC-V GCC để chạy regression.
 
-### 3.2. Installing Icarus Verilog and GTKWave
+### 3.2. Cài Icarus Verilog và GTKWave
 
-1. Download the Icarus Verilog Windows x64 installer from the table above.
-2. Install it, for example to `C:\iverilog`. Your actual path may differ.
-3. Add the folder with `iverilog.exe` and `vvp.exe` (for example `C:\iverilog\bin`) to the User PATH: Start → Edit environment variables for your account → Path → Edit → New.
-4. If GTKWave is offered, install it too. If not, install GTKWave separately when you need to view waveforms.
-5. Close the old terminal, open a new PowerShell window, and check:
+1. Tải bộ cài Icarus Verilog dành cho Windows x64 từ bảng trên.
+2. Cài đặt vào thư mục ví dụ `C:\iverilog` (đường dẫn thực tế có thể khác).
+3. Thêm thư mục chứa `iverilog.exe` và `vvp.exe` (ví dụ `C:\iverilog\bin`) vào User PATH: Start → Edit environment variables for your account → Path → Edit → New.
+4. Nếu có tùy chọn GTKWave thì cài kèm; nếu không, cài GTKWave riêng khi cần xem sóng.
+5. Đóng terminal cũ, mở PowerShell mới và kiểm tra:
 
 ```powershell
 iverilog -V
@@ -109,105 +109,105 @@ vvp -V
 Get-Command iverilog, vvp
 ```
 
-### 3.3. Installing Gowin and Tera Term
+### 3.3. Cài Gowin và Tera Term
 
-- Gowin EDA: this project used **V1.9.11.01 Education (64-bit)**. Prefer that version, or a compatible one with GW5A-25A support. Install Gowin Programmer and the cable driver from the same package. Check licensing for the Standard version.
-- Tera Term: download and install Tera Term 5 for Windows from the official Releases page. It is not needed for testbenches.
-- If Windows misses the CH9102 USB-UART, install the matching WCH driver above. UART and JTAG cable drivers may differ.
+- Gowin EDA: phiên bản đã dùng trong project là **V1.9.11.01 Education (64-bit)**. Ưu tiên cùng phiên bản hoặc bản tương thích có hỗ trợ GW5A-25A. Cài Gowin Programmer và driver cáp lập trình theo bộ cài; kiểm tra yêu cầu license nếu dùng bản Standard.
+- Tera Term: mở trang Releases chính thức, chọn bộ cài Tera Term 5 phù hợp với Windows, tải và cài đặt. Không cần Tera Term để chạy testbench.
+- Nếu Windows chưa nhận USB-UART CH9102, cài driver WCH phù hợp từ link trên. Driver UART và driver cáp lập trình JTAG có thể là hai driver khác nhau.
 
-## 4. Cloning the project
+## 4. Clone project
 
-Open PowerShell in the folder where you want to keep the repository:
+Mở PowerShell tại thư mục muốn lưu repository:
 
 ```powershell
 git clone https://github.com/buitrunghieucitizen/SEP490_G93_IC_Design_Project.git
 cd SEP490_G93_IC_Design_Project
 ```
 
-Sign in with an authorized account if access is required, or use Download ZIP just to run the project. Below assumes ISA20 Interactive is fully committed; if Interactive folders/modules are missing, get the integrated version first.
+Nếu repository yêu cầu quyền truy cập, đăng nhập bằng tài khoản được cấp quyền. Có thể dùng Download ZIP rồi giải nén nếu chỉ cần chạy project. Các hướng dẫn sau giả định bản ISA20 Interactive đã được commit đầy đủ; nếu clone còn thiếu thư mục hoặc module Interactive, cần lấy đúng phiên bản đã tích hợp trước khi chạy.
 
-## 5. Running testbenches (RTL simulation)
+## 5. Chạy Testbench (RTL simulation)
 
-No FPGA board, Gowin, or Tera Term is needed. Open PowerShell **at the repository root**, then enter `Code`:
+Không cần board FPGA, Gowin hoặc Tera Term để chạy mô phỏng. Mở PowerShell **tại thư mục gốc repository**, sau đó vào `Code`:
 
 ```powershell
 cd Code
 ```
 
-All commands in section 5 run from the `Code` folder.
+Các lệnh trong mục 5 đều chạy từ thư mục `Code`.
 
-### 5.1. Running the basic testbenches
+### 5.1. Chạy bộ testbench cơ bản
 
-The old `run_regression.ps1` defaults to the author's Icarus path. Pass PATH locations instead of editing it:
+Script cũ `run_regression.ps1` có đường dẫn Icarus mặc định phụ thuộc máy của người viết. Truyền đường dẫn lấy từ PATH để không phải chỉnh script:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tb\run_regression.ps1 -Iverilog (Get-Command iverilog).Source -Vvp (Get-Command vvp).Source
 ```
 
-`-ExecutionPolicy Bypass` here affects only this checked script's process, not system policy.
+`-ExecutionPolicy Bypass` ở đây chỉ áp dụng cho tiến trình chạy script đã được kiểm tra trong repository, không thay đổi chính sách toàn hệ thống.
 
-Expected: `ALL REGRESSION TESTS PASSED`. This set covers the ALU, Control Unit, Immediate Generator, Memory, CPU, SUM demo, and FPGA Debug Wrapper.
+Kỳ vọng: `ALL REGRESSION TESTS PASSED`. Bộ này gồm ALU, Control Unit, Immediate Generator, Memory, CPU, SUM demo và FPGA Debug Wrapper.
 
-### 5.2. Running the MultiProgram v2 set
+### 5.2. Chạy bộ MultiProgram v2
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\v2\sim\run_v2_tests.ps1
 ```
 
-Expected: `ALL V2 HDL TESTS PASSED`. It covers the v2 command parser, CPU v2, and UART v2. Build files go to `build/v2/`.
+Kỳ vọng: `ALL V2 HDL TESTS PASSED`. Gồm command parser v2, CPU v2 và UART v2; file biên dịch được tạo trong `build/v2/`.
 
-### 5.3. Running the ISA20 verification set (recommended)
+### 5.3. Chạy bộ kiểm chứng ISA20 (khuyến nghị)
 
 ```powershell
 python .\isa20_verify\run_isa20.py
 ```
 
-Includes the 7 basic and 3 v2 testbenches, plus PC, Register File, model trace, MMIO fault, and real UART baud tests: 15 testbenches / 18 runs, plus the reference model. Running this in full replaces 5.1 and 5.2.
+Script này bao gồm cả 7 testbench cơ bản và 3 testbench v2, bổ sung các test PC, Register File, trace đối chiếu mô hình, MMIO fault và UART baud thực. Tổng cộng 15 testbench / 18 lượt mô phỏng, kèm mô hình tham chiếu. Không bắt buộc chạy lại mục 5.1 và 5.2 nếu đã chạy trọn mục này.
 
-Expected: `ALL ISA20 VERIFICATION TESTS PASSED (RTL + MODEL)`. Logs, traces, and VCD files are saved in `Code/out/isa20/`.
+Kỳ vọng: `ALL ISA20 VERIFICATION TESTS PASSED (RTL + MODEL)`. Log, trace và VCD được lưu tại `Code/out/isa20/`.
 
-Reference model only, to check assembler/vectors. It does not replace HDL simulation:
+Chỉ chạy mô hình tham chiếu khi cần kiểm tra assembler/vector (không thay thế HDL simulation):
 
 ```powershell
 python .\isa20_verify\run_isa20.py --model-only
 ```
 
-### 5.4. Running the ISA20 Interactive testbenches
+### 5.4. Chạy testbench phiên bản ISA20 Interactive
 
 ```powershell
 python .\isa20_interactive\sim\run_interactive.py
 ```
 
-| Testbench | What it covers |
+| Testbench | Nội dung |
 |---|---|
-| `tb_isa20_interactive_parser.v` | Syntax, operands, invalid instructions, upper/lower case, CR/LF/Backspace |
-| `tb_isa20_interactive_cpu.v` | 32 vectors, 20 instruction types, PC, write-back, RAM, faults, and recovery |
-| `tb_isa20_interactive_uart.v` | End-to-end UART flow in fast mode and representative cases at real 115200 baud |
+| `tb_isa20_interactive_parser.v` | Cú pháp, toán hạng, lệnh sai, chữ hoa/thường, CR/LF/Backspace |
+| `tb_isa20_interactive_cpu.v` | 32 vector, 20 loại lệnh, PC, write-back, RAM, fault và phục hồi |
+| `tb_isa20_interactive_uart.v` | Luồng UART end-to-end ở chế độ tăng tốc và nhóm ca đại diện 115200 baud thực |
 
-Expected: `ALL INTERACTIVE ISA20 HDL TESTS PASSED (4 runs + reference model)` — 3 testbenches, 4 runs (UART in two modes). Logs/waveforms: `Code/out/isa20_interactive/`.
+Kỳ vọng: `ALL INTERACTIVE ISA20 HDL TESTS PASSED (4 runs + reference model)`. Có 3 testbench nhưng 4 lượt mô phỏng vì UART được chạy hai chế độ. Log và waveform nằm trong `Code/out/isa20_interactive/`.
 
-**To run the full test suite once, with no overlap:**
+**Để chạy toàn bộ bộ kiểm thử một lần không trùng lặp:**
 
 ```powershell
 python .\isa20_verify\run_isa20.py
-# Continue only if the command above passes
+# Chỉ chạy tiếp khi lệnh trên PASS
 python .\isa20_interactive\sim\run_interactive.py
 ```
 
-Total: 18 testbenches, 22 HDL runs, plus model checks. Count PASS only on successful completion.
+Tổng dự kiến: 18 testbench khác nhau, 22 lượt HDL simulation, ngoài các bước kiểm chứng mô hình. Chỉ ghi nhận PASS khi script thực sự hoàn thành thành công.
 
-If Icarus is not on PATH, both Python scripts accept explicit paths:
+Nếu Icarus chưa có trong PATH, hai script Python hỗ trợ đường dẫn tường minh:
 
 ```powershell
 python .\isa20_verify\run_isa20.py --iverilog "C:\iverilog\bin\iverilog.exe" --vvp "C:\iverilog\bin\vvp.exe"
 python .\isa20_interactive\sim\run_interactive.py --iverilog "C:\iverilog\bin\iverilog.exe" --vvp "C:\iverilog\bin\vvp.exe"
 ```
 
-Replace the example paths with your real paths. The v2 script requires `iverilog` and `vvp` on PATH.
+Thay đường dẫn ví dụ bằng đường dẫn thực tế. Script v2 yêu cầu `iverilog` và `vvp` trên PATH.
 
-### 5.5. Running one testbench and viewing a waveform
+### 5.5. Chạy riêng một testbench và xem waveform
 
-Example with the ALU, still in `Code`:
+Ví dụ ALU (vẫn tại `Code`):
 
 ```powershell
 New-Item -ItemType Directory -Force out | Out-Null
@@ -215,22 +215,22 @@ iverilog -g2001 -Wall -s tb_alu -o out/tb_alu.vvp src/alu.v tb/tb_alu.v
 vvp out/tb_alu.vvp
 ```
 
-To view the Interactive CPU waveform after section 5.4:
+Để xem waveform CPU Interactive sau khi chạy mục 5.4:
 
 ```powershell
 gtkwave out/isa20_interactive/cpu.vcd
 ```
 
-If `gtkwave` is not on PATH, open it from Start, then File → Open New Tab/Open the VCD. Useful signals: `clk`, `reset_n`, `cpu_pc`, `cpu_instr`, `rs1_data`, `rs2_data`, `alu_result`, `cpu_wb`, `commit`. Not every testbench makes a VCD.
+Nếu `gtkwave` chưa có trên PATH, mở GTKWave bằng Start menu rồi chọn File → Open New Tab/Open, trỏ đến file VCD. Có thể thêm các tín hiệu `clk`, `reset_n`, `cpu_pc`, `cpu_instr`, `rs1_data`, `rs2_data`, `alu_result`, `cpu_wb`, `commit` để phân tích. Không phải testbench nào cũng sinh VCD.
 
-## 6. Synthesizing Verilog and programming the FPGA
+## 6. Tổng hợp Verilog và nạp FPGA
 
-### 6.1. Opening the existing project
+### 6.1. Mở project có sẵn
 
-1. Open Gowin EDA → File → Open Project.
-2. Select `Project_Capstone/Project_Capstone.gprj` in the cloned repository.
-3. Check that the device is **GW5A-LV25UG324C2/I1**.
-4. Check that Design Files include the base RTL, the ROM `src/program_multi_mmio.mem`, and the 7 Interactive RTL files:
+1. Mở Gowin EDA → File → Open Project.
+2. Chọn `Project_Capstone/Project_Capstone.gprj` trong repository đã clone.
+3. Kiểm tra device là **GW5A-LV25UG324C2/I1**.
+4. Kiểm tra danh sách Design Files chứa RTL nền, ROM `src/program_multi_mmio.mem` và 7 RTL Interactive:
 
 ```text
 isa20_encoder.v
@@ -242,12 +242,12 @@ cpu_isa20_interactive.v
 uart_cpu_isa20_interactive_top.v
 ```
 
-5. If a file is in `Project_Capstone/src` but missing from the list, Add Files it. Never add `tb_*.v` to the FPGA design.
-6. Set `uart_cpu_isa20_interactive_top` as Top Module (Set as Top Module, or the Synthesis Top Module setting, by Gowin version).
+5. Nếu thiếu file tham chiếu nhưng file thật đã có trong `Project_Capstone/src`, dùng Add Files để bổ sung. Không thêm `tb_*.v` vào thiết kế FPGA.
+6. Đặt `uart_cpu_isa20_interactive_top` làm Top Module bằng Set as Top Module hoặc mục Top Module trong cấu hình Synthesis (tùy phiên bản Gowin).
 
-### 6.2. Pin assignment and timing constraint
+### 6.2. Pin assignment và timing constraint
 
-`Project_Capstone/src/Project_Capstone.cst` and `Project_Capstone/src/FPGA_DOAN.sdc` already exist; check both are added and enabled.
+Project đã có `Project_Capstone/src/Project_Capstone.cst` và `Project_Capstone/src/FPGA_DOAN.sdc`. Kiểm tra chúng được thêm và Enable trong project.
 
 | Port | Pin | Direction | I/O standard |
 |---|---|---|---|
@@ -259,43 +259,43 @@ uart_cpu_isa20_interactive_top.v
 | `sh_cp` | H4 | Output | LVCMOS33 |
 | `st_cp` | F3 | Output | LVCMOS33 |
 
-Current clock constraint:
+Clock constraint hiện tại:
 
 ```tcl
 create_clock -name clk -period 20.000 [get_ports {clk}]
 ```
 
-**No pin reassignment is needed with the same board/pinout and `.gprj` constraints.** For another board, check pinout and voltage first. Do not lengthen the SDC period to hide timing failure at the real 50 MHz.
+**Không cần gán lại từng chân nếu dùng đúng board, cùng pinout và các constraint đã được lưu trong `.gprj`.** Nếu sử dụng board khác, kiểm tra pinout và điện áp của board trước khi chạy. Không đổi SDC sang chu kỳ dài hơn chỉ để che lỗi timing ở clock vật lý 50 MHz.
 
 ### 6.3. Synthesis, Place & Route
 
-1. In Process, run Synthesize.
-2. When Synthesis succeeds, run Place & Route, or Run All.
-3. Check log, Pin Report, and Timing Analysis: Actual Fmax ≥ 50 MHz, setup/hold slack not negative, no analyzed endpoint violating setup/hold. Also check Resource Usage and warnings.
-4. Find the new `.fs` in `Project_Capstone/impl/pnr/` (usually `Project_Capstone.fs`); check its timestamp to avoid programming an old file.
+1. Trong Process, chạy Synthesize.
+2. Khi Synthesis thành công, chạy Place & Route (hoặc Run All).
+3. Kiểm tra log, Pin Report và Timing Analysis: Actual Fmax tối thiểu 50 MHz, setup/hold slack không âm, không có endpoint vi phạm setup/hold đối với các đường được phân tích. Kiểm tra Resource Usage và các cảnh báo.
+4. Sau khi build thành công, tìm bitstream `.fs` mới trong `Project_Capstone/impl/pnr/` (thường là `Project_Capstone.fs`). Đối chiếu thời gian tạo để tránh nạp nhầm bản cũ.
 
-### 6.4. Programming SRAM for testing
+### 6.4. Nạp vào SRAM để thử nghiệm
 
-1. Connect the board to the computer with a data cable or JTAG programming cable as the board guide says. Power the board as designed.
-2. Open Gowin Programmer from Gowin EDA or the Start menu.
-3. Scan/Detect Device and confirm the right FPGA is found.
-4. Open Device Configuration for the FPGA. Choose Access Mode **SRAM Mode** and Operation **SRAM Program**, or Program and Verify if available. Select the new `.fs` bitstream as the Programming File.
-5. Click Program/Configure and check that it succeeds. Do not unplug the cable while programming.
-6. Reset the board if needed, then test with Tera Term as in section 7.
+1. Kết nối board với máy tính bằng cáp dữ liệu/cáp lập trình JTAG theo hướng dẫn board; cấp nguồn theo thiết kế board.
+2. Mở Gowin Programmer từ Gowin EDA hoặc Start menu.
+3. Scan/Detect Device và xác nhận nhận đúng FPGA.
+4. Mở Device Configuration của FPGA → chọn Access Mode **SRAM Mode**, Operation **SRAM Program** (hoặc Program and Verify nếu có), chọn bitstream `.fs` vừa tạo ở Programming File.
+5. Nhấn Program/Configure và kiểm tra kết quả thành công. Không ngắt cáp trong khi nạp.
+6. Reset board nếu cần và kiểm tra bằng Tera Term theo mục 7.
 
-SRAM holds configuration only while powered; after a power cycle the board may restart from Flash. Test in SRAM first, keeping old Flash as backup.
+SRAM chỉ giữ cấu hình khi có nguồn; sau power cycle board có thể khởi động lại từ bản đã lưu trong Flash. Thử SRAM trước để giữ bản Flash cũ làm dự phòng.
 
-### 6.5. Programming SPI Flash (optional, after verification)
+### 6.5. Nạp SPI Flash (tùy chọn, sau khi đã xác minh)
 
-After full regression and hardware tests pass, Gowin Programmer can store the bitstream in external SPI Flash. Use External Flash Mode and the erase/program/verify operation matching the GW5A and exact board Flash type, per manufacturer docs and prior board setup. Do not guess Flash model/address, and proceed only if overwriting the old version is acceptable. Then power-cycle and rerun `STATUS`, `ADD 15 3`, `TEST20`. SRAM success does not prove Flash was written.
+Sau khi toàn bộ regression và test phần cứng đạt, có thể dùng Gowin Programmer để lưu bitstream vào SPI Flash ngoài của board. Chọn External Flash Mode và thao tác erase/program/verify tương ứng với GW5A và đúng loại Flash trên board; kiểm tra cấu hình theo tài liệu nhà sản xuất và cấu hình board đã dùng trước đó. Không đoán model Flash hoặc địa chỉ. Chỉ thực hiện khi chấp nhận ghi đè phiên bản cũ. Sau khi thành công, tắt/bật nguồn và chạy lại `STATUS`, `ADD 15 3`, `TEST20` để xác nhận. Không coi việc nạp SRAM thành công là đã ghi Flash.
 
-## 7. Using Tera Term
+## 7. Sử dụng Tera Term
 
-### 7.1. Connecting UART
+### 7.1. Kết nối UART
 
-1. Open Device Manager → Ports (COM & LPT). Find `USB-Enhanced-SERIAL CH9102` or the matching USB-UART port, for example COM10. The number differs by machine.
-2. Open Tera Term → File → New connection → Serial, and select the right COM port.
-3. Go to Setup → Serial port and set:
+1. Mở Device Manager → Ports (COM & LPT), tìm cổng `USB-Enhanced-SERIAL CH9102` hoặc cổng USB-UART tương ứng (ví dụ COM10; mỗi máy có thể khác).
+2. Mở Tera Term → File → New connection → Serial → chọn đúng COM.
+3. Vào Setup → Serial port và đặt:
 
 | Setting | Value |
 |---|---|
@@ -304,23 +304,23 @@ After full regression and hardware tests pass, Gowin Programmer can store the bi
 | Parity | None |
 | Stop bits | 1 bit |
 | Flow control | None |
-| Transmit delay | 0 at first; you can try 1 ms/character, 100 ms/line while diagnosing |
+| Transmit delay | 0 ban đầu; có thể thử 1 ms/character, 100 ms/line khi chẩn đoán |
 
-4. Go to Setup → Terminal:
+4. Vào Setup → Terminal:
 
 | Setting | Value |
 |---|---|
 | Transmit newline | CR |
-| Receive newline | CR (or auto-detect mode if your version supports it) |
+| Receive newline | CR (hoặc chế độ tự nhận nếu phiên bản hỗ trợ) |
 | Local echo | ON |
 
-5. Reset the board and wait about 1 second. This Interactive version has no automatic banner. Type `STATUS` and press Enter. Wait for `Status: READY`. Type `HELP` to see the command list.
+5. Reset board, đợi khoảng 1 giây. Không có banner tự động ở bản Interactive này. Gõ `STATUS` rồi Enter, chờ `Status: READY`. Gõ `HELP` để xem danh sách lệnh.
 
-Local echo shows only your typing, not an FPGA reply. Send one line at a time, wait for the full reply, and do not paste a whole table — the console has no command queue.
+Local echo chỉ hiển thị ký tự bạn gõ tại máy tính, không phải phản hồi từ FPGA. Gửi từng dòng, chờ phản hồi hoàn tất trước khi gửi dòng tiếp; không dán cả bảng lệnh một lượt vì console không có hàng đợi lệnh.
 
-### 7.2. Calculator demo and ROM programs
+### 7.2. Demo Calculator và chương trình ROM
 
-| Input | Expected reply |
+| Nhập | Phản hồi mong đợi |
 |---|---|
 | `15+7` | `Result: 22` |
 | `7-15` | `Result: -8` |
@@ -328,18 +328,18 @@ Local echo shows only your typing, not an FPGA reply. Send one line at a time, w
 | `SUM 10` | `Result: 55` |
 | `FIB 10` | `Result: 55` |
 | `FIB 39` | `Result: 63245986` |
-| `TEST20` (or `T`, `TEST 20`) | `Result: 20` |
-| `HELP` | Command list |
+| `TEST20` (hoặc `T`, `TEST 20`) | `Result: 20` |
+| `HELP` | Danh sách lệnh |
 | `STATUS` | `Status: READY` |
-| `CLEAR` | `Display cleared` (LED back to 0, RAM not cleared) |
+| `CLEAR` | `Display cleared` (LED về 0, không xóa RAM) |
 
-The legacy Calculator accepts each operand from 0..9999. SUM accepts 0..9999. FIB accepts 0..39. Expressions like `15+7` need no spaces.
+Calculator legacy nhận mỗi toán hạng 0..9999; SUM 0..9999; FIB 0..39. Không cần khoảng trắng trong biểu thức dạng `15+7`.
 
-### 7.3. Interactive demo of all 20 instructions
+### 7.3. Demo đủ 20 lệnh Interactive
 
-Type one at a time; SW before LW at the same address. Expected results below match the team's hardware-test UART replies.
+Nhập lần lượt từng lệnh; thực hiện SW trước LW tại cùng địa chỉ. Bảng dưới là kết quả mong đợi, khớp với các phản hồi UART đã quan sát trong lần thử nghiệm phần cứng của nhóm.
 
-| # | Instruction | WORD (hex) | NEXT (hex) | VALUE (hex) | Expected LED value |
+| # | Lệnh | WORD (hex) | NEXT (hex) | VALUE (hex) | Giá trị LED dự kiến |
 |---:|---|---|---|---|---:|
 | 1 | `ADD 15 3` | `002081B3` | `00000010` | `00000012` | 18 |
 | 2 | `SUB 15 3` | `402081B3` | `00000010` | `0000000C` | 12 |
@@ -362,51 +362,51 @@ Type one at a time; SW before LW at the same address. Expected results below mat
 | 19 | `LUI 2` | `000021B7` | `00000010` | `00002000` | 8192 |
 | 20 | `AUIPC 1` | `00001197` | `00000010` | `0000100C` | 4108 |
 
-Real example:
+Ví dụ thực tế:
 
 ```text
 ADD 15 3
 WORD=002081B3 PC=0000000C NEXT=00000010 WB=00000012 VALUE=00000012
 ```
 
-- `WORD`: 32-bit machine code. `PC`: test instruction address (0x0C). `NEXT`: PC right after execution.
-- `WB`: write-back data, or 0 if no register write. `VALUE`: displayed result — WB for register writes, read-back for SW, 1/0 for branch taken/not taken.
-- UART shows 32-bit hex. LED shows signed decimal if it fits 8 digits, else `EEEEEEEE`; UART still shows all 32 bits.
+- `WORD`: mã máy 32 bit; `PC`: địa chỉ lệnh thử (0x0C); `NEXT`: PC ngay sau khi thực thi.
+- `WB`: dữ liệu write-back (0 nếu không ghi thanh ghi); `VALUE`: kết quả hiển thị, là WB đối với lệnh ghi thanh ghi, giá trị đọc lại với SW, hoặc 1/0 với branch taken/not taken.
+- UART hiển thị các trường trên ở dạng hex 32 bit. LED hiển thị số thập phân có dấu nếu biểu diễn được trong 8 chữ số; vượt giới hạn thì hiển thị `EEEEEEEE` (UART vẫn đủ 32 bit).
 
-### 7.4. Input rules and limits
+### 7.4. Quy tắc nhập và giới hạn
 
-- Case does not matter. Each line is at most 48 characters. Use a space between the instruction name and operands (`LW 4`, not `LW4`; `FIB 39`, not `FIB39`).
-- 32-bit operands: signed decimal -2147483648..2147483647, unsigned 0..4294967295, or hex `0x` with 1..8 digits. Arithmetic wraps modulo 2^32.
-- I-type immediate: -2048..2047. U-type: 20-bit field 0..0xFFFFF, not yet shifted by 12 bits.
-- SW/LW: byte address 0..508, divisible by 4. RAM is not reinitialized when the CPU resets. Run SW before LW if you do not know the contents. TEST20 may overwrite some RAM cells.
-- BEQ/BNE use a fixed +8 byte offset. JAL takes a byte offset. JALR takes a base and a 12-bit immediate. The jump target must be in ROM and divisible by 4 after the JALR bit-0 clearing rule. The demo only runs the jump instruction and reports the target. It does not continue running a program at the target.
+- Không phân biệt chữ hoa/thường. Tối đa 48 ký tự mỗi dòng. Dùng dấu cách giữa tên lệnh và toán hạng (`LW 4`, không phải `LW4`; `FIB 39`, không phải `FIB39`).
+- Toán hạng 32-bit: số thập phân có dấu -2147483648..2147483647, không dấu 0..4294967295 hoặc hex `0x` kèm 1..8 chữ số. Phép toán wrap modulo 2^32.
+- Immediate I-type: -2048..2047; U-type: trường 20-bit 0..0xFFFFF, chưa dịch 12 bit.
+- SW/LW: địa chỉ byte 0..508, chia hết cho 4. RAM không được khởi tạo lại khi reset CPU; SW trước khi LW nếu chưa biết nội dung. TEST20 có thể ghi đè một số ô RAM.
+- BEQ/BNE sử dụng offset +8 byte cố định. JAL nhận offset byte; JALR nhận base và immediate 12 bit. Đích nhảy phải trong ROM và chia hết cho 4 sau quy tắc xóa bit 0 của JALR. Demo chỉ thực thi lệnh nhảy và báo đích, không chạy chương trình tiếp ở đích.
 
-Error examples: `ADDI 0 2048`, `LW 512`, `ABC` must be rejected; `JAL 2` faults on alignment. After a fault, the console can return to receiving commands.
+Ví dụ lỗi hợp lệ: `ADDI 0 2048`, `LW 512`, `ABC` phải bị từ chối. `JAL 2` gây fault alignment. Sau fault, console có cơ chế quay lại trạng thái nhận lệnh.
 
-## 8. Troubleshooting
+## 8. Xử lý sự cố
 
-| Symptom | What to check |
+| Hiện tượng | Cách kiểm tra |
 |---|---|
-| `iverilog`/`vvp` not found | Install Icarus, add the right bin folder to PATH, open a new terminal, or pass an absolute path |
-| Python does not run | Check `python --version` or `py -3 --version` |
-| `Installed RTL differs` | Sync `Code/isa20_interactive/src` and `Code/src`, especially the timing-optimized Datapath |
-| `FPGA/Code source mismatch` | Sync the RTL/ROM in use between `Code/src` and `Project_Capstone/src` |
-| `$readmemh` cannot find the file | Check the `Code` working folder, the `.mem` file, the relative path `src/program_multi_mmio.mem`, and the Gowin file list |
-| No COM port | Check the data cable, Device Manager, and the WCH driver for the right chip |
-| COM port is busy | Close any other serial program using the same COM port |
-| No characters appear while typing | Turn on Local Echo in Setup → Terminal |
-| Characters appear but there is no reply | Check the COM port, 115200 8N1, Transmit CR, and the right bitstream/top. Reset the board, wait 1 second, then send `STATUS` |
-| A valid command reports ERROR the first time | Wait for the previous reply to finish, type by hand, try Enter once, then type it again. Save the log if it happens again. You can try the transmit delay in section 7.1 while diagnosing |
-| Negative setup timing / Fmax below 50 MHz | Check the latest optimized Datapath, the constraint file, and Timing Details. A successful build is not a timing PASS |
-| The old version returns after power off/on | SRAM loses its configuration without power. Verify SPI Flash was programmed if the board must run on its own |
+| `iverilog`/`vvp` not found | Cài Icarus, thêm đúng thư mục bin vào PATH, mở terminal mới hoặc truyền đường dẫn tuyệt đối |
+| Python không chạy | Kiểm tra `python --version` hoặc `py -3 --version` |
+| `Installed RTL differs` | Đồng bộ `Code/isa20_interactive/src` và `Code/src`, đặc biệt Datapath tối ưu timing |
+| `FPGA/Code source mismatch` | Đồng bộ RTL/ROM đang dùng giữa `Code/src` và `Project_Capstone/src` |
+| `$readmemh` không tìm thấy file | Kiểm tra thư mục làm việc `Code`, file `.mem`, đường dẫn tương đối `src/program_multi_mmio.mem` và file list Gowin |
+| Không có COM | Kiểm tra cáp dữ liệu, Device Manager, driver WCH đúng chip |
+| COM bị chiếm | Đóng chương trình serial khác đang sử dụng cùng COM |
+| Không thấy ký tự khi gõ | Bật Local Echo trong Setup → Terminal |
+| Có ký tự nhưng không phản hồi | Kiểm tra COM, 115200 8N1, Transmit CR, bitstream/top đúng; reset board, chờ 1 giây rồi `STATUS` |
+| Lệnh hợp lệ báo ERROR lần đầu | Chờ phản hồi trước đó kết thúc, gõ tay, thử Enter một lần rồi nhập lại; lưu log nếu lỗi tái diễn. Có thể thử transmit delay ở mục 7.1 để chẩn đoán |
+| Setup timing âm/Fmax dưới 50 MHz | Kiểm tra Datapath tối ưu mới nhất, file constraint và Timing Details; không coi build thành công là timing PASS |
+| Sau tắt/bật nguồn lại ra bản cũ | SRAM mất cấu hình khi mất nguồn; xác minh đã nạp SPI Flash nếu cần chạy tự động |
 
-## 9. For repository maintainers
+## 9. Dành cho người duy trì repository
 
-Before committing Interactive, back up the known-good RTL. The built, FPGA-tested files are the source of truth; do not overwrite them with an old add-on.
+Trước khi commit bản Interactive, cần sao lưu RTL đang chạy đúng. Lấy các file từ bản đã build và test thực tế trên FPGA làm nguồn chuẩn, không ghi đè bằng bản add-on cũ.
 
-### 9.1. Syncing the optimized RTL
+### 9.1. Đồng bộ RTL đã tối ưu
 
-Close Gowin. From the **repository root**, confirm the add-on folders have been extracted into `Code` and the 7 RTL files in `Project_Capstone/src` are the tested copy. Then use PowerShell:
+Đóng Gowin. Từ **gốc repository**, xác nhận các thư mục add-on đã được giải nén vào `Code` và 7 RTL trong `Project_Capstone/src` là bản đã kiểm thử. Sau đó dùng PowerShell:
 
 ```powershell
 $files = @(
@@ -421,25 +421,25 @@ foreach ($f in $files) {
 }
 ```
 
-`run_interactive.py` checks add-on vs simulation RTL match (LF/CRLF normalized). `install.py` is unneeded with a fully integrated clone; the original installer checks the v2 base and refuses custom overwrites — do not use it to restore the old Datapath.
+Script `run_interactive.py` kiểm tra các bản RTL add-on và mô phỏng giống nhau (chuẩn hóa LF/CRLF). Không cần chạy `install.py` khi đã clone bản tích hợp đầy đủ. Installer ban đầu có kiểm tra phiên bản nền v2 và từ chối ghi đè bản tùy chỉnh; không dùng nó để quay về Datapath cũ.
 
-### 9.2. Files to put on GitHub
+### 9.2. Những file cần đưa lên GitHub
 
-- `README.md` at the repository root, or in `Code` if you want documentation only for the source code.
-- `Code/src/` with the RTL in use and the ROM. `Code/tb/` including `tools/asm20.py` and the test `.mem` files.
-- `Code/v2/`, `Code/isa20_verify/`, and all of `Code/isa20_interactive/` (src, sim, tools, vectors).
-- `Project_Capstone/Project_Capstone.gprj` with the Interactive RTL added, and all needed source in `Project_Capstone/src/`, especially `.cst`, `.sdc`, and `.mem`.
-- If needed, keep timing reports/UART logs in a separate docs folder, not all intermediate build files.
+- `README.md` tại gốc repository (hoặc đặt trong `Code` nếu muốn tài liệu riêng cho mã nguồn).
+- `Code/src/` gồm RTL đang dùng và ROM; `Code/tb/` gồm cả `tools/asm20.py` và file `.mem` test.
+- `Code/v2/`, `Code/isa20_verify/`, toàn bộ `Code/isa20_interactive/` (src, sim, tools, vectors).
+- `Project_Capstone/Project_Capstone.gprj` đã thêm các RTL Interactive; toàn bộ source cần thiết trong `Project_Capstone/src/`, đặc biệt `.cst`, `.sdc`, `.mem`.
+- Nếu cần, lưu báo cáo timing và UART log minh chứng trong thư mục tài liệu riêng, không đưa toàn bộ file build trung gian lên repo.
 
-Keep generated items out of Git: `Code/out/`, `Code/build/`, `Project_Capstone/impl/`, `.gprj.user`, `*.vvp`, `*.vcd`, `__pycache__/`. Add them to `.gitignore` (which does not untrack tracked files). No bulk deletes without checking.
+Nên loại khỏi Git các thư mục/file sinh tự động như `Code/out/`, `Code/build/`, `Project_Capstone/impl/`, `.gprj.user`, `*.vvp`, `*.vcd`, `__pycache__/`. Thêm vào `.gitignore` phù hợp; lưu ý `.gitignore` không tự bỏ các file đã được track. Không dùng lệnh xóa hàng loạt khi chưa kiểm tra.
 
-After regression/hardware pass, review the diff and stage only intended files:
+Sau khi chạy regression và xác nhận hardware, kiểm tra diff rồi stage những file chủ đích:
 
 ```powershell
 git status
 git diff
 git add README.md Code/isa20_interactive Code/isa20_verify
-# Stage more only after checking the source and constraint changes:
+# Chỉ stage tiếp sau khi kiểm tra thay đổi source và constraint:
 git add Code/src Code/tb Code/v2 Project_Capstone/src Project_Capstone/Project_Capstone.gprj
 git diff --cached --stat
 git diff --cached --name-only
@@ -447,10 +447,10 @@ git commit -m "Finalize ISA20 interactive FPGA demo and setup guide"
 git push -u origin HEAD
 ```
 
-If README is in Code, stage `Code/README.md` instead. Integrate teammates' changes via the team process; never force push.
+Nếu đặt README trong Code thay vì gốc, thay `README.md` trong lệnh stage bằng `Code/README.md`. Nếu repository có thay đổi từ thành viên khác, tích hợp chúng theo quy trình của nhóm; không force push.
 
-### 9.3. Verification status
+### 9.3. Trạng thái xác minh
 
-Team test, 24/11/2026: UART correct for 20/20 Interactive types tried, plus Calculator, SUM, FIB, TEST20, HELP, STATUS, CLEAR. 50 MHz timing confirmed after Datapath optimization. Some valid commands were once rejected on first entry, not seen again in later reset/idle tests; cause unknown. Keep logs and watch during demos.
+Theo kết quả thực nghiệm của nhóm ngày 24/11/2026: UART trả về kết quả đúng cho 20/20 loại lệnh Interactive đã thử, Calculator, SUM, FIB, TEST20, HELP, STATUS và CLEAR. Timing 50 MHz được xác nhận đạt sau khi tối ưu Datapath. Hiện tượng một số lệnh hợp lệ bị từ chối ở lần nhập đầu từng xuất hiện, nhưng không tái hiện trong các bài thử reset/idle tiếp theo; nguyên nhân chưa được xác định. Cần giữ log và theo dõi khi demo.
 
-This does not replace final-source regression: run 5.3–5.4 on a clean clone, check the new Timing Report, and confirm power cycle after Flash programming before final release.
+Kết quả trên không thay thế cho regression trên bản mã nguồn cuối cùng. Chạy mục 5.3–5.4 trên bản clone sạch, kiểm tra Timing Report mới và xác nhận power cycle sau khi nạp Flash trước khi công bố bản phát hành cuối.

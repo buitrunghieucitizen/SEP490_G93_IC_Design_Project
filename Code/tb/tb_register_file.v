@@ -2,17 +2,17 @@
 // Testbench : tb_register_file (Verilog-2001)
 // Project   : RISC-V 32-bit Single-Cycle CPU - SEP490_G93
 // Branch    : Phuoc (Tester)
-// DUT       : register_file.v - 32 registers of 32 bits,
-//             2 asynchronous read ports, 1 synchronous write port.
-//             x0 always reads 0 and cannot be written.
+// DUT       : register_file.v - 32 thanh ghi 32-bit,
+//             2 cong doc to hop, 1 cong ghi dong bo.
+//             x0 luon doc bang 0 va khong cho ghi.
 //
-// Run:
+// Chay:
 //   iverilog -g2001 -Wall -s tb_register_file -o out/tb_register_file.vvp \
 //       src/register_file.v tb/tb_register_file.v
 //   vvp out/tb_register_file.vvp
 //
-// Note: reads are asynchronous, check after #1;
-//        writes are synchronous, wait for a clock edge before reading back.
+// Luu y: doc la to hop nen kiem tra ngay sau #1;
+//        ghi la dong bo nen phai doi qua canh clock roi moi doc lai.
 // =============================================================================
 
 `timescale 1ns/1ps
@@ -43,11 +43,11 @@ module tb_register_file;
                   tb_register_file.reg_write);
     end
 
-    // Check one read port.
+    // Kiem tra 1 cong doc.
     task check_read;
         input [4:0]  addr;
         input [31:0] expected;
-        input        is_rs1; // 1: read via rs1, 0: read via rs2
+        input        is_rs1; // 1: doc bang rs1, 0: doc bang rs2
         begin
             tests = tests + 1;
             if (is_rs1) begin
@@ -72,7 +72,7 @@ module tb_register_file;
         end
     endtask
 
-    // Write one register: set data, wait one clock edge, clear reg_write.
+    // Ghi 1 thanh ghi: dat du lieu, cho qua 1 canh clock, tat reg_write.
     task write_reg;
         input [4:0]  addr;
         input [31:0] data;
@@ -83,7 +83,7 @@ module tb_register_file;
         end
     endtask
 
-    // Synchronous reset: hold rst for 2 cycles.
+    // Reset dong bo: bat rst trong 2 chu ky.
     task do_reset;
         begin
             rst = 1'b1; reg_write = 1'b0;
@@ -98,18 +98,18 @@ module tb_register_file;
         rst = 1'b1; reg_write = 1'b0;
         rs1_addr = 0; rs2_addr = 0; rd_addr = 0; rd_data = 0;
 
-        // 1. Reset: all registers go to 0.
+        // 1. Reset: tat ca thanh ghi ve 0.
         do_reset();
         check_read(5'd0,  32'd0, 1'b1);
         check_read(5'd1,  32'd0, 1'b1);
         check_read(5'd31, 32'd0, 1'b0);
 
-        // 2. Write then read back on both read ports.
+        // 2. Ghi roi doc lai, dung ca 2 cong doc.
         write_reg(5'd1, 32'd5);
         check_read(5'd1, 32'd5, 1'b1);
         write_reg(5'd2, 32'h12345678);
         check_read(5'd2, 32'h12345678, 1'b0);
-        // Read two registers at the same time.
+        // Doc 2 thanh ghi cung luc.
         rs1_addr = 5'd1; rs2_addr = 5'd2; #1;
         tests = tests + 1;
         if (rs1_data !== 32'd5 || rs2_data !== 32'h12345678) begin
@@ -125,23 +125,23 @@ module tb_register_file;
         write_reg(5'd10, 32'h80000000);
         check_read(5'd10, 32'h80000000, 1'b0);
 
-        // 4. Write x0: x0 still reads 0.
+        // 4. Ghi x0: doc x0 van bang 0.
         write_reg(5'd0, 32'hFFFFFFFF);
         check_read(5'd0, 32'd0, 1'b1);
         check_read(5'd0, 32'd0, 1'b0);
 
-        // 5. reg_write = 0: no write happens.
+        // 5. reg_write = 0: khong ghi duoc.
         rd_addr = 5'd1; rd_data = 32'd99; reg_write = 1'b0;
         @(posedge clk); #1;
         check_read(5'd1, 32'd5, 1'b1);
 
-        // 6. Write all of x1..x31 with distinct values, read them all back.
+        // 6. Ghi tat ca x1..x31, moi thanh ghi 1 gia tri rieng, doc lai het.
         for (i = 1; i < 32; i = i + 1)
             write_reg(i[4:0], i * 32'd100);
         for (i = 1; i < 32; i = i + 1)
             check_read(i[4:0], i * 32'd100, 1'b1);
 
-        // 7. Reset again: everything returns to 0.
+        // 7. Reset lan nua: tat ca ve 0.
         do_reset();
         check_read(5'd1,  32'd0, 1'b1);
         check_read(5'd31, 32'd0, 1'b0);

@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 module tb_isa20_interactive_cpu;
  reg clk=0;always #10 clk=~clk;
- reg reset_n=0,request=0,parse_error=0;reg [5:0] id=0;reg [31:0] a=0,b=0;
+ reg reset_n=0,request=0,parse_error=0;reg [4:0] id=0;reg [31:0] a=0,b=0;
  wire busy,done;wire [2:0] kind,flags;wire [31:0] word,pc_before,pc_after,wb,value;
  integer checks=0;reg [19:0] covered=0;reg [31:0] actual_word,actual_pc_after,actual_x3;reg observed;
  isa20_interactive_engine dut(.clk(clk),.reset_n(reset_n),.request(request),.parse_error(parse_error),.id(id),.a(a),.b(b),.busy(busy),.done(done),.kind(kind),.word(word),.pc_before(pc_before),.pc_after(pc_after),.wb(wb),.value(value),.flags(flags));
@@ -12,7 +12,7 @@ module tb_isa20_interactive_cpu;
   #1;actual_pc_after=dut.cpu_pc;actual_x3=dut.u_cpu.u_datapath.u_reg_file.regfile[3];observed=1;
  end
  task send;
- input [5:0] op;input [31:0] va,vb;
+ input [4:0] op;input [31:0] va,vb;
  integer n;
  begin
   @(negedge clk);id=op;a=va;b=vb;observed=0;request=1;
@@ -21,7 +21,7 @@ module tb_isa20_interactive_cpu;
   if(done!==1)$fatal(1,"TIMEOUT id=%d",op);
  end endtask
  task check_demo;
- input [8*24-1:0] name;input [5:0] op;input [31:0] va,vb,exp_word,exp_pc,exp_wb,exp_val;
+ input [8*24-1:0] name;input [4:0] op;input [31:0] va,vb,exp_word,exp_pc,exp_wb,exp_val;
  begin
   send(op,va,vb);
   if(kind!==0 || flags!==0 || word!==exp_word || pc_before!==12 || pc_after!==exp_pc || wb!==exp_wb || value!==exp_val)
@@ -33,13 +33,13 @@ module tb_isa20_interactive_cpu;
   $display("PASS %0s word=%h PC=%h->%h WB=%h VALUE=%h",name,word,pc_before,pc_after,wb,value);
  end endtask
  task legacy;
- input [5:0] op;input [31:0] va,vb,expected;
+ input [4:0] op;input [31:0] va,vb,expected;
  begin send(op,va,vb);if(kind!==1 || value!==expected)$fatal(1,"Legacy id=%d value=%h expected=%h",op,value,expected);checks=checks+1;end endtask
  task invalid;
- input [5:0] op;input [31:0] va,vb;
+ input [4:0] op;input [31:0] va,vb;
  begin send(op,va,vb);if(kind!==2 || observed)$fatal(1,"Invalid operand accepted id=%d",op);checks=checks+1;end endtask
  task fault;
- input [5:0] op;input [31:0] va,vb;input [2:0] exp_flags;
+ input [4:0] op;input [31:0] va,vb;input [2:0] exp_flags;
  begin send(op,va,vb);if(kind!==6 || flags!==exp_flags || observed)$fatal(1,"Fault expected id=%d got kind=%d flags=%b",op,kind,flags);checks=checks+1;end endtask
  initial begin
   $dumpfile("out/isa20_interactive/cpu.vcd");

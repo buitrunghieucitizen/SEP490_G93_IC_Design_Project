@@ -1,13 +1,13 @@
-# RTL Audit Report
+# Báo cáo audit RTL
 
-**Audit date:** 2026-10-19  
+**Ngày audit:** 2026-10-19  
 **RTL root:** `src/`  
-**Language:** Verilog-2001  
-**Core top:** `cpu_top`; optional demo top: `fpga_debug_wrapper`
+**Ngôn ngữ:** Verilog-2001  
+**Top lõi:** `cpu_top`; top demo tùy chọn: `fpga_debug_wrapper`
 
-## Scope read
+## Phạm vi đã đọc
 
-Nine core `.v` modules, two old testbenches, two program `.mem` files, the README, VS Code configuration, `.gitignore` and the `constraints/` folder were read. `docs/` was empty at the start; no Report1/Report2/Report3 or Word report was found. `constraints/` also had no pin/timing constraint files. No `.sv` files were read or edited, because the project source uses `.v`.
+Đã đọc chín module lõi `.v`, hai testbench cũ, hai program `.mem`, README, cấu hình VS Code, `.gitignore` và thư mục `constraints/`. Thư mục `docs/` ban đầu trống; không tìm thấy Report1/Report2/Report3 hoặc báo cáo Word. `constraints/` cũng không có file pin/timing constraint. Không đọc hoặc sửa các file `.sv` vì hiện source project dùng `.v`.
 
 ## Module hierarchy
 
@@ -22,57 +22,57 @@ cpu_top
     ├── u_alu: alu
     └── u_data_mem: data_memory
 
-fpga_debug_wrapper (optional top)
+fpga_debug_wrapper (top tùy chọn)
 └── u_cpu: cpu_top
 ```
 
-| Module | Role, main connections | Audit |
+| Module | Vai trò, kết nối chính | Audit |
 |---|---|---|
-| `cpu_top` | Connects `control_unit` to `datapath`; brings error signals and debug taps out for the wrapper/verification to observe. | Instances use named ports and were recompiled after the debug outputs were added. |
-| `control_unit` | Decodes opcode/funct3/funct7; drives register, memory, branch/jump and ALU controls. | The decode case allows exactly 20 instructions; unsupported encodings set `illegal_instr`, and all side-effect controls default to 0. |
-| `datapath` | Path PC → IMEM → RF/ImmGen → ALU → DMEM/writeback; picks the next PC and handles fault/halt. | No pipeline registers; data/control are combinational within the cycle, state updates on the rising edge. |
-| `pc` | 32-bit PC register, synchronous active-high reset to 0. | `pc_next` holds the PC on fault/halted. |
-| `instruction_memory` | Default 256×32 ROM, combinational read, `$readmemh(MEM_FILE)`. | Checks byte alignment and the full address before indexing; returns 0 for an invalid address. |
-| `immediate_gen` | Builds I/S/B/U/J immediates. | Sign-extension/bit layout checked with 12 test vectors. |
-| `register_file` | 32×32, two combinational read ports, one synchronous write port. | Reset clears the register array; x0 reads 0 and writes to it are blocked. |
-| `alu` | ADD/SUB, logic, shift; SLT/SLTU remain for extension. | SRA uses a signed operand; shifts use `b[4:0]`. Extra ALU operations are not decoded as CPU instructions. |
-| `data_memory` | Default 128×32 RAM (4,096 bits / 512 bytes), combinational read, write at posedge; `MEM_SIZE` is still configurable. | Checks byte-address alignment/range before indexing; RAM is not reset or initialized. |
-| `fpga_debug_wrapper` | Wraps the CPU; `debug_select` picks PC, instruction, ALU result or writeback onto a 32-bit bus; outputs fault flags. | Wrapper logic is kept separate from the datapath; no board pins assigned yet. |
+| `cpu_top` | Nối `control_unit` với `datapath`; đưa các tín hiệu lỗi và debug taps ra ngoài để wrapper/verification quan sát. | Các instance dùng named ports đã được compile lại sau khi thêm debug outputs. |
+| `control_unit` | Decode opcode/funct3/funct7; phát register, memory, branch/jump và ALU controls. | Case decode chỉ cho phép đúng 20 instruction; encoding không hỗ trợ đặt `illegal_instr`, mọi side-effect control mặc định 0. |
+| `datapath` | Đường PC → IMEM → RF/ImmGen → ALU → DMEM/writeback; chọn PC tiếp theo và quản lý fault/halt. | No pipeline registers; data/control combinational trong chu kỳ, trạng thái cập nhật ở cạnh lên. |
+| `pc` | Thanh ghi PC 32-bit, reset đồng bộ active-high về 0. | `pc_next` giữ PC khi fault/halted. |
+| `instruction_memory` | ROM 256×32 mặc định, đọc tổ hợp, `$readmemh(MEM_FILE)`. | Kiểm tra byte alignment và toàn bộ địa chỉ trước khi index; trả 0 khi địa chỉ không hợp lệ. |
+| `immediate_gen` | Tạo immediate I/S/B/U/J. | Sign-extension/bit layout được kiểm tra bằng 12 test vectors. |
+| `register_file` | 32×32, hai cổng đọc tổ hợp, một cổng ghi đồng bộ. | Reset xóa register array; x0 đọc 0 và bị chặn ghi. |
+| `alu` | ADD/SUB, logic, shift; SLT/SLTU còn lại để mở rộng. | SRA dùng toán hạng signed; shift dùng `b[4:0]`. ALU dư không được decode thành instruction CPU. |
+| `data_memory` | RAM 128×32 mặc định (4,096 bit / 512 byte), read tổ hợp, write tại posedge; `MEM_SIZE` vẫn cấu hình được. | Kiểm tra căn chỉnh/range địa chỉ byte trước khi index; không reset/khởi tạo RAM. |
+| `fpga_debug_wrapper` | Bọc CPU; `debug_select` chọn PC, instruction, ALU result hoặc writeback ra bus 32-bit; xuất fault flags. | Tách biệt logic wrapper khỏi datapath; chưa gán chân board. |
 
-## Instruction set and control
+## Tập lệnh và control
 
-The decoder accepts: ADD, SUB, AND, OR, XOR, SLL, SRL, SRA; ADDI, ANDI, ORI, XORI; LW, SW; BEQ, BNE; JAL, JALR; LUI, AUIPC. I-type arithmetic does not check `funct7`, because the upper bits are the immediate. R-type compares both `funct7` and `funct3` exactly. LOAD/STORE only accept `funct3=010`; branches only accept BEQ/BNE; JALR only accepts `funct3=000`.
+Decoder chấp nhận: ADD, SUB, AND, OR, XOR, SLL, SRL, SRA; ADDI, ANDI, ORI, XORI; LW, SW; BEQ, BNE; JAL, JALR; LUI, AUIPC. I-type arithmetic không kiểm tra `funct7` vì các bit trên là immediate. R-type so sánh chính xác cả `funct7` và `funct3`. LOAD/STORE chỉ nhận `funct3=010`; branch chỉ nhận BEQ/BNE; JALR chỉ nhận `funct3=000`.
 
-SLT/SLTU, SLTI/SLTIU, shift-immediate, byte/halfword memory, other branches, and MUL/DIV are not decoded by the CPU. The ALU may keep comparisons as an extension, but the matching instructions report illegal.
+Các lệnh SLT/SLTU, SLTI/SLTIU, shift-immediate, byte/halfword memory, các branch khác, MUL/DIV không được CPU decode. ALU có thể giữ phép so sánh làm extension, nhưng các instruction tương ứng báo illegal.
 
-## Clock/reset and data
+## Clock/reset và dữ liệu
 
-- One clock, `clk`; PC, RF write and DMEM write all update on the rising edge.
-- Synchronous, active-high reset. PC goes to 0; RF is fully cleared; fault flags/halted clear; no RF/DMEM write during reset.
-- DMEM keeps its contents through CPU reset. IMEM/DMEM read combinationally and DMEM writes synchronously; this is the functional single-cycle model.
-- CPU addresses are byte addresses. LW/SW must be word-aligned; IMEM only takes 32-bit aligned instructions. High addresses are range-checked before the word index is taken, so there is no high-bit alias.
-- JALR masks bit 0, then checks 4-byte alignment; bit 1 is not cleared. BEQ/BNE compare the two RF read values directly. A branch target is only checked when the branch is taken.
-- `illegal_instr`, `misaligned`, `access_fault` and `halted` are sticky until reset. A fault blocks side effects and holds the PC. This is not a standard RISC-V trap.
+- Một clock `clk`; PC, RF write và DMEM write đều cập nhật tại cạnh lên.
+- Reset đồng bộ, active-high. PC về 0; RF xóa toàn bộ; fault flags/halted xóa; không ghi RF/DMEM khi reset.
+- DMEM giữ nội dung qua CPU reset. IMEM/DMEM read tổ hợp và DMEM write đồng bộ; đây là mô hình functional single-cycle.
+- Địa chỉ CPU là byte address. LW/SW chỉ word-aligned; IMEM chỉ instruction 32-bit aligned. Địa chỉ cao được so range trước khi lấy word index, tránh high-bit alias.
+- JALR mask bit 0 rồi kiểm tra căn chỉnh 4-byte; bit 1 không bị xóa. BEQ/BNE so sánh trực tiếp hai giá trị đọc RF. Branch target chỉ được kiểm tra khi taken.
+- `illegal_instr`, `misaligned`, `access_fault`, `halted` là flags sticky đến reset. Lỗi chặn side effects, giữ PC và không phải trap chuẩn RISC-V.
 
-## Issues fixed / clarified
+## Vấn đề đã khắc phục / làm rõ
 
-1. **Loose decode**: wrong R-type/I-type encodings could previously turn on `RegWrite` by accident, and unknown opcodes were treated as NOP. Fixed with strict decode for the 20 instructions; invalid controls stay 0 and latch illegal/halt.
-2. **Memory address alias**: using only the low address bits could previously make an out-of-range address point back to the start of memory. Fixed with full-address range/alignment checks before array access.
-3. **Fault side effects/PC**: added commit gating and sticky status; a bad branch/JAL/JALR target also blocks the link write; a not-taken branch skips the target check.
-4. **Outdated hardware claims**: removed LUT estimates and GW1NR mapping claims from ALU/ImmediateGen/RegisterFile/PC comments. No synthesis numbers support those claims yet.
-5. **FPGA debug**: added the needed taps from datapath through `cpu_top`, plus the wrapper signal select, without hierarchical references in synthesizable RTL.
+1. **Decode không chặt**: các mã R-type/I-type sai trước đây có thể vô tình bật `RegWrite`, opcode không biết bị coi như NOP. Sửa thành strict decode cho 20 lệnh; invalid controls giữ 0 và latch illegal/halt.
+2. **Địa chỉ bộ nhớ alias**: chỉ dùng các bit địa chỉ thấp trước đây có thể làm địa chỉ ngoài vùng trỏ về đầu bộ nhớ. Sửa bằng full-address range/alignment checks trước truy cập array.
+3. **Fault side effects/PC**: thêm gate commit và sticky status; lỗi branch/JAL/JALR target chặn cả link write; not-taken branch bỏ qua kiểm tra target.
+4. **Mô tả phần cứng lỗi thời**: xóa ước lượng LUT/khẳng định ánh xạ GW1NR khỏi comment ALU/ImmediateGen/RegisterFile/PC. Chưa có số synthesis để hỗ trợ các nhận định đó.
+5. **Debug FPGA**: thêm taps cần thiết từ datapath qua `cpu_top` và wrapper chọn tín hiệu, không dùng hierarchical reference trong RTL tổng hợp.
 
-## Remaining risks
+## Rủi ro còn lại
 
-- A `.mem` shorter than 256 words triggers a `$readmemh` warning; words missing from the file are uninitialized and can be X if the program runs into them in sequence. The demo program ends in a loop.
-- RTL uses asynchronous ROM/RAM reads. Whether they map to BSRAM cannot be concluded yet; Gowin EDA needs to produce a synthesis report. BSRAM mode, read latency and timing must be checked against the Gowin BSRAM/Synthesis guides.
-- The CPU currently has no external bus/peripheral, trap vector, byte/halfword memory, or debug protocol.
-- Testbenches use hierarchical memory/register reads to check simulation; that is not a hardware interface.
+- `.mem` ngắn hơn 256 word gây cảnh báo `$readmemh`; các word không có trong file chưa được khởi tạo và có thể là X nếu chương trình chạy tuần tự vào đó. Chương trình demo kết thúc bằng vòng lặp.
+- RTL dùng asynchronous ROM/RAM read. Không thể kết luận chúng ánh xạ vào BSRAM; Gowin EDA cần báo cáo synthesis. BSRAM mode, read latency và timing phải đối chiếu Gowin BSRAM/Synthesis guides.
+- CPU hiện không có external bus/peripheral, trap vector, byte/halfword memory hoặc debug protocol.
+- Các testbench dùng hierarchical memory/register reads để kiểm tra simulation; đó không phải giao diện phần cứng.
 
-## Gowin documents to use once hardware is available
+## Tài liệu Gowin cần dùng khi có thiết bị
 
 - [Gowin BSRAM & SSRAM User Guide (UG285)](https://www.gowinsemi.com/en/document/main/database/1751/?order=DESC&page=1&support_search=&type=category)
 - [Gowin Synthesis User Guide (SUG550)](https://www.gowinsemi.com/en/document/main/database/14/?page=2)
 - [GW5A Series Data Sheet (DS1103)](https://www.gowinsemi.com/en/document/main/database/2912/?page=1)
 
-These links are vendor documents for checking mode/resources for the exact device; there is no Gowin EDA report in the workspace yet.
+Các liên kết trên là tài liệu hãng để kiểm tra mode/tài nguyên cho đúng device; chưa có report từ Gowin EDA trong workspace.

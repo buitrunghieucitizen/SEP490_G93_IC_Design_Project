@@ -11,7 +11,7 @@
     {
       "label": "Compile ALU test (Verilog-2001)",
       "type": "shell",
-      "command": "E:\\down\\iverilog\\bin\\iverilog.exe",
+      "command": "iverilog",
       "args": ["-g2001", "-Wall", "-s", "tb_alu", "-o", "${workspaceFolder}/out/tb_alu.vvp", "${workspaceFolder}/src/alu.v", "${workspaceFolder}/tb/tb_alu.v"],
       "options": {"cwd": "${workspaceFolder}"},
       "group": "build",
@@ -21,7 +21,7 @@
     {
       "label": "Run ALU test",
       "type": "shell",
-      "command": "E:\\down\\iverilog\\bin\\vvp.exe",
+      "command": "vvp",
       "args": ["${workspaceFolder}/out/tb_alu.vvp"],
       "options": {"cwd": "${workspaceFolder}"},
       "dependsOn": "Compile ALU test (Verilog-2001)",
@@ -30,7 +30,7 @@
     {
       "label": "Compile CPU test (Verilog-2001)",
       "type": "shell",
-      "command": "E:\\down\\iverilog\\bin\\iverilog.exe",
+      "command": "iverilog",
       "args": [
         "-g2001", "-Wall", "-s", "tb_cpu", "-o", "${workspaceFolder}/out/tb_cpu.vvp",
         "${workspaceFolder}/src/alu.v", "${workspaceFolder}/src/register_file.v",
@@ -47,7 +47,7 @@
     {
       "label": "Run CPU test",
       "type": "shell",
-      "command": "E:\\down\\iverilog\\bin\\vvp.exe",
+      "command": "vvp",
       "args": ["${workspaceFolder}/out/tb_cpu.vvp"],
       "options": {"cwd": "${workspaceFolder}"},
       "dependsOn": "Compile CPU test (Verilog-2001)",
